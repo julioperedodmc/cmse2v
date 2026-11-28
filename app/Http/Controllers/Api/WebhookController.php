@@ -59,7 +59,8 @@ class WebhookController extends Controller
         if (!$tx) {
             return 'transaction_not_found';
         }
-        if (strtoupper((string) ($tx->status ?? '')) !== 'PENDING') {
+        // EXPIRED recharges are still accepted: a user may pay an old QR late.
+        if (!in_array(strtoupper((string) ($tx->status ?? '')), ['PENDING', 'EXPIRED'], true)) {
             return 'already_' . strtolower((string) $tx->status);
         }
         if (!Cache::add("libelula:callback:{$tx->id}", true, 30)) {
