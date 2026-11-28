@@ -41,6 +41,7 @@ class MonitorActiveTransactions extends Command
                 }
 
                 $this->cleanupStuckSessions();
+                $this->expireStaleRechargesDaily();
 
             } catch (\Exception $e) {
                 $this->error("🔥 Monitor Failed: " . $e->getMessage());
@@ -258,6 +259,23 @@ class MonitorActiveTransactions extends Command
             $this->line("   ✅ Synced Tx #{$txId}: " . ($isCompleted ? "Completed" : "Active") . " | {$consumedKwh} kWh | \${$pricing['total']}");
         } finally {
             $lock->release();
+        }
+    }
+
+    /**
+     * The Laravel scheduler does not run in production, so this long-lived daemon
+     * expires stale Libélula recharges once a day.
+     */
+    private function expireStaleRechargesDaily(): void
+    {
+        if (!\Illuminate\Support\Facades\Cache::store('redis')->add('wallet:expire-stale-recharges:daily', true, now()->addDay())) {
+            return;
+        }
+
+        try {
+            \Illuminate\Support\Facades\Artisan::call('wallet:expire-stale-recharges');
+        } catch (\Throwable $e) {
+            Log::error('Expire stale recharges failed', ['error' => $e->getMessage()]);
         }
     }
 

@@ -46,7 +46,8 @@ class PaymentReturnController extends Controller
 
             if (!$tx) {
                 $result = 'transaction_not_found';
-            } elseif (strtoupper((string) ($tx->status ?? '')) !== 'PENDING') {
+            } elseif (!in_array(strtoupper((string) ($tx->status ?? '')), ['PENDING', 'EXPIRED'], true)) {
+                // EXPIRED recharges are still accepted: a user may pay an old QR late.
                 $result = 'already_' . strtolower((string) $tx->status);
             } elseif ((string) $params['error'] !== '0') {
                 $result = 'payment_error_reported';
