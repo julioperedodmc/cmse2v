@@ -54,18 +54,6 @@ class WalletController extends Controller
             ['balance' => 0, 'currency' => 'BOB', 'is_postpaid' => false, 'credit_limit' => 0]
         );
 
-        $latestPending = DB::table('wallet_transactions')
-            ->where('wallet_id', $wallet->id)
-            ->where('status', 'PENDING')
-            ->where('payment_method', 'LIBELULA')
-            ->where('created_at', '>=', now()->subMinutes(self::LIBELULA_STATUS_WINDOW_MINUTES))
-            ->orderByDesc('id')
-            ->first();
-
-        if ($latestPending && $this->verifyPendingRechargeOnce($latestPending)) {
-            $wallet->refresh();
-        }
-
         $tags = RfidTag::where('user_id', $request->user()->id)
             ->select('id', 'tag_code', 'name', 'balance', 'currency', 'is_active', 'is_virtual', 'user_id')
             ->get();
@@ -83,63 +71,18 @@ class WalletController extends Controller
         ]);
     }
 
-    private const LIBELULA_STATUS_WINDOW_MINUTES = 30;
-    private const LIBELULA_STATUS_INTERVAL_SECONDS = 60;
-    private const LIBELULA_STATUS_MAX_CHECKS = 10;
     private const LIBELULA_SLOW_CALL_SECONDS = 5;
     private const LIBELULA_DOWN_CACHE_KEY = 'libelula:verify:down';
     private const LIBELULA_DOWN_SECONDS = 120;
 
     /**
-     * Libélula confirms payments through its callback and blocks clients that poll its
-     * status endpoint (it blocked our IP on 2026-11-26 after ~2,700 queries/hour). Until its
-     * callbacks reach us, only the wallet's latest pending recharge is checked, when the
-     * user loads the balance or comes back to the app after paying: at most once per
-     * minute, only during its first 30 minutes and at most 10 times in total, so a payment
-     * costs Libélula at most 10 queries however often the app reloads.
-     *
-     * Returns true when Libélula confirmed the payment.
-     */
-    private function verifyPendingRechargeOnce(object $tx): bool
-    {
-        if (Cache::has(self::LIBELULA_DOWN_CACHE_KEY)) {
-            return false;
-        }
-
-        $createdAt = $tx->created_at ? \Illuminate\Support\Carbon::parse($tx->created_at) : null;
-        if (!$createdAt || $createdAt->lt(now()->subMinutes(self::LIBELULA_STATUS_WINDOW_MINUTES))) {
-            return false;
-        }
-
-        if (!Cache::add("libelula:status:{$tx->id}", true, self::LIBELULA_STATUS_INTERVAL_SECONDS)) {
-            return false;
-        }
-
-        $countKey = "libelula:status-count:{$tx->id}";
-        Cache::add($countKey, 0, now()->addMinutes(self::LIBELULA_STATUS_WINDOW_MINUTES + 5));
-        if (Cache::increment($countKey) > self::LIBELULA_STATUS_MAX_CHECKS) {
-            return false;
-        }
-
-        $startedAt = microtime(true);
-        $confirmed = app(LibelulaPaymentService::class)->verifyStatus((int) $tx->id);
-
-        if (microtime(true) - $startedAt >= self::LIBELULA_SLOW_CALL_SECONDS) {
-            $this->markLibelulaDown('verification', ['tx_id' => $tx->id]);
-        }
-
-        return $confirmed;
-    }
-
-    /**
-     * After a slow call to Libélula (unreachable), status checks are skipped and new
-     * recharges are refused with a clear notice for a couple of minutes, instead of making
+     * After a slow checkout call to Libélula (unreachable), new recharges are refused with a clear notice for a couple of minutes, instead of making
      * users wait ~10 s for a checkout that fails anyway.
      */
     private function markLibelulaDown(string $context, array $extra = []): void
     {
         Cache::put(self::LIBELULA_DOWN_CACHE_KEY, true, self::LIBELULA_DOWN_SECONDS);
-        Log::warning("Libelula: slow {$context}, pausing checks and recharges for a while", $extra);
+        Log::warning("Libelula: slow {$context}, pausing recharges for a while", $extra);
     }
 
     private function rechargeUnavailableResponse()
@@ -359,13 +302,8 @@ class WalletController extends Controller
         $statusCol = Schema::hasColumn('wallet_transactions', 'status') ? 'status' : null;
         $status = $statusCol ? (string) ($tx->{$statusCol} ?? 'PENDING') : 'PENDING';
 
-        if (strtoupper($status) === 'PENDING') {
-            if ($this->verifyPendingRechargeOnce($tx)) {
-                $tx = DB::table('wallet_transactions')->where('id', $transactionId)->first();
-                $status = $statusCol ? (string) ($tx->{$statusCol} ?? 'COMPLETED') : 'COMPLETED';
-            }
-        }
-
+        // Libélula confirms payments through its callback (PaymentReturnController) and
+        // blocks clients that poll its status endpoint, so this only reports our status.
         return response()->json([
             'transaction_id' => (int) $tx->id,
             'status' => strtoupper($status),
