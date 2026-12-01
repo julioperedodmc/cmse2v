@@ -1,0 +1,564 @@
+<title>Plan de billeteras y tarjetas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --text: #1b2330; --muted: #5b6676;
+    --line: #dfe3ea; --accent: #0b6e6e; --accent-soft: #e2f1f0;
+    --warn: #9a5b00; --warn-soft: #fdf1dc; --bad: #a3271f; --bad-soft: #fbe6e3;
+    --code: #eef0f4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12161c; --surface: #1a2029; --text: #e6eaf0; --muted: #9aa6b6;
+      --line: #2c3441; --accent: #5cc8c2; --accent-soft: #17302f;
+      --warn: #f0b860; --warn-soft: #33290f; --bad: #f08a80; --bad-soft: #3a1b18;
+      --code: #232b36; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #12161c; --surface: #1a2029; --text: #e6eaf0; --muted: #9aa6b6;
+      --line: #2c3441; --accent: #5cc8c2; --accent-soft: #17302f;
+      --warn: #f0b860; --warn-soft: #33290f; --bad: #f08a80; --bad-soft: #3a1b18;
+      --code: #232b36; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 920px; margin: 0 auto; padding-block: 32px 64px; }
+  header { margin-bottom: 28px; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 1.3rem; margin: 40px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 24px 0 8px; }
+  p { margin: 0 0 12px; }
+  .sub { color: var(--muted); margin: 0; }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 4px; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: 0.88em; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+  .note { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 12px 14px; border-radius: 6px; margin: 0 0 14px; }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note.bad { border-color: var(--bad); background: var(--bad-soft); }
+  .scroll { overflow-x: auto; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .grid .card { margin: 0; }
+  .tag { display: inline-block; font-size: 0.75rem; font-weight: 700; letter-spacing: .03em; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-bottom: 6px; }
+  .stage { display: grid; grid-template-columns: 44px 1fr; gap: 14px; }
+  .stage .n { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: var(--surface); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .stage h3 { margin: 0 0 4px; }
+  .stage ul { margin-bottom: 0; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin-bottom: 14px; }
+  .flow div { flex: 1 1 150px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 0.92rem; }
+  .flow b { display: block; color: var(--accent); }
+  nav { font-size: 0.93rem; }
+  nav a { color: var(--accent); text-decoration: none; margin-right: 14px; white-space: nowrap; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 0.88rem; }
+</style>
+<main>
+
+<header>
+  <h1>Plan: billeteras, tarjetas y facturación</h1>
+  <p class="sub">CMS E2V · diseño acordado al 13 de noviembre de 2026 · implementación pendiente</p>
+</header>
+<nav>
+  <a href="#resumen">Resumen</a>
+  <a href="#problemas">Problemas actuales</a>
+  <a href="#modelo">Modelo</a>
+  <a href="#reglas">Reglas</a>
+  <a href="#factura">Factura</a>
+  <a href="#etapas">Etapas</a>
+  <a href="#apolo">Apolo</a>
+  <a href="#migracion">Migración</a>
+  <a href="#pendientes">Pendientes</a>
+</nav>
+
+<h2 id="resumen">Resumen</h2>
+<div class="note">
+  Cada cliente tendrá <b>una sola billetera con dos saldos</b>: uno sin crédito fiscal y otro con crédito fiscal.
+  Las <b>tarjetas dejan de tener saldo propio</b> y gastan de la billetera. Se venden con un monto preasignado
+  y solo funcionan cuando el cliente las activa desde la app; en ese momento el monto pasa a su billetera.
+</div>
+<ul>
+  <li>Se factura una sola vez cada monto: al entrar (saldo sin crédito fiscal) o al consumirse (saldo con crédito fiscal).</li>
+  <li>Las tarjetas se siguen usando igual en el cargador: se pasan por el lector y la carga empieza sin abrir la app.</li>
+  <li>Todo cambio de saldo pasa por un único servicio, con historial que permite conciliar cada billetera.</li>
+</ul>
+<p class="sub">El equipo del CMS mantiene aparte una revisión técnica con el orden de despliegue y las condiciones de implementación de cada etapa.</p>
+<h2 id="problemas">Problemas actuales que el plan resuelve</h2>
+<div class="scroll"><table>
+  <tr><th>Problema</th><th>Efecto</th><th>Se resuelve en</th></tr>
+  <tr><td>Si el aviso de pago de Libélula no llega, la recarga queda pendiente para siempre: nada revisa los pendientes.</td><td>8 clientes pagaron 643 Bs que no se les acreditaron.</td><td>Etapa A</td></tr>
+  <tr><td>El cliente puede cancelar una recarga pendiente que ya pagó.</td><td>El movimiento se borra y el pago se pierde (2 de los 8 casos).</td><td>Etapa A</td></tr>
+  <tr><td>Hasta el 13/11 las tarifas dejaban un minuto sin bloque en cada cambio de horario; la tarifa vigente todavía deja un segundo.</td><td>108 kWh sin cobrar en 14 días (unos 430 Bs al mes) con la configuración anterior; hoy, 4 segundos por día.</td><td>Etapa A</td></tr>
+  <tr><td><code>/cards/lookup</code> es público y acepta códigos parciales.</td><td>Expone saldo, dueño y cargas de cualquier tarjeta.</td><td>Etapa 0</td></tr>
+  <tr><td>El historial mezcla saldos de billetera y de tarjeta.</td><td>No se puede conciliar a clientes con tarjetas ni a empresas.</td><td>Etapas 1 y 2</td></tr>
+  <tr><td>Al eliminar un usuario se borran su billetera y todos sus movimientos.</td><td>Se pierde el respaldo contable de ese cliente.</td><td>Etapas 1 y 2</td></tr>
+  <tr><td>Las tarjetas sin usuario o sin billetera cargan sin que se les descuente.</td><td>Cargas gratis.</td><td>Etapa 2</td></tr>
+  <tr><td>Los saldos se modifican en 8 lugares distintos, sin bloqueo.</td><td>Actualizaciones que se pisan; 8 tarjetas con saldo negativo.</td><td>Etapa 2</td></tr>
+  <tr><td>Una recarga de tarjeta física pagada con Libélula desde el panel nunca se acredita.</td><td>El cliente paga y la tarjeta queda con el mismo saldo. Hasta hoy nadie usó esa combinación.</td><td>Etapas 2 y 6</td></tr>
+  <tr><td>Con menos de 1 kWh se cobra 1 kWh, pero la factura detalla los kWh reales.</td><td>La factura suma menos de lo cobrado.</td><td>Etapa 3</td></tr>
+  <tr><td>Los pagos manuales no guardan comprobante y el medio de pago es texto libre.</td><td>39 pagos manuales (23.800 Bs) sin respaldo.</td><td>Etapa 4</td></tr>
+</table></div>
+<h2 id="modelo">Modelo de datos</h2>
+<div class="grid">
+  <div class="card">
+    <span class="tag">BILLETERA</span>
+    <p>Una por usuario (<code>wallets.user_id</code> único).</p>
+    <ul>
+      <li><code>balance_non_fiscal</code>: sin crédito fiscal.</li>
+      <li><code>balance_fiscal</code>: con crédito fiscal.</li>
+      <li><code>balance</code>: la suma, calculada por la base.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <span class="tag">TARJETA</span>
+    <p>Sin saldo propio. Gasta de una billetera (<code>wallet_id</code>).</p>
+    <ul>
+      <li><code>preloaded_amount</code>: monto con el que se vendió.</li>
+      <li><code>preloaded_fiscal</code>: a qué saldo va al activarse.</li>
+      <li><code>activated_at</code> y <code>card_sale_id</code>.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <span class="tag">VENTA DE TARJETAS</span>
+    <p>Tabla nueva <code>card_sales</code>: un lote de una o más tarjetas.</p>
+    <ul>
+      <li>Comprador: empresa o persona.</li>
+      <li>Datos de facturación al momento de la venta.</li>
+      <li>Medio de pago, estado y factura.</li>
+      <li><code>libelula_identifier</code>: el identificador con el que se pidió la factura a Libélula.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <span class="tag">MOVIMIENTOS</span>
+    <p><code>wallet_transactions</code> registra de qué saldo salió o entró cada monto.</p>
+    <ul>
+      <li><code>rfid_tag_id</code>: qué tarjeta lo generó.</li>
+      <li>Montos y saldos separados por tipo de saldo.</li>
+      <li>Los movimientos de una misma carga se muestran agrupados.</li>
+      <li>Tipos nuevos: <code>CARD_SALE</code>, <code>CARD_REDEEM</code>, <code>TRANSFER_OUT</code> y <code>TRANSFER_IN</code>.</li>
+    </ul>
+  </div>
+</div>
+<h3>Los dos saldos</h3>
+<div class="scroll"><table>
+  <tr><th>Saldo</th><th>Qué contiene</th><th>¿Se factura al consumir?</th></tr>
+  <tr><td><b>Sin crédito fiscal</b></td><td>Dinero ya facturado al entrar, o de cortesía.</td><td>No</td></tr>
+  <tr><td><b>Con crédito fiscal</b></td><td>Dinero todavía no facturado.</td><td>Sí, por la parte consumida</td></tr>
+</table></div>
+<p>Al cobrar una carga se usa primero el saldo sin crédito fiscal y después el otro. Las devoluciones vuelven al mismo saldo del que salió el cobro.</p>
+
+<h3>Ciclo de una tarjeta</h3>
+<div class="flow">
+  <div><b>1. Vendida</b>Sin billetera, con su monto guardado. Bloqueada en Steve.</div>
+  <div><b>2. Activada</b>El cliente la vincula desde la app. El monto pasa a su billetera.</div>
+  <div><b>3. En uso</b>Carga pasando la tarjeta por el lector. Se cobra de la billetera.</div>
+  <div><b>4. Bloqueada</b>Por pérdida o baja. El saldo queda en la billetera.</div>
+</div>
+
+<h3>Empresas</h3>
+<div class="scroll"><table>
+  <tr><th>Rol</th><th>Cómo se representa</th><th>Ejemplo</th></tr>
+  <tr><td>Dueña de una ubicación</td><td><code>locations.company_id</code> (ya existe)</td><td>Electropoint</td></tr>
+  <tr><td>Compradora de lotes de tarjetas</td><td><code>card_sales.buyer_company_id</code> (nuevo)</td><td>Concesionarias que regalan tarjetas a sus clientes</td></tr>
+</table></div>
+<p>Una misma empresa puede tener los dos roles.</p>
+<ul>
+  <li>Una empresa compradora debe tener NIT, y el NIT no puede repetirse entre empresas. Es su código de cliente en SAP.</li>
+  <li>En usuarios particulares el NIT/CI de facturación sí puede repetirse, como hoy.</li>
+  <li><code>users.company_id</code> se conserva con un solo significado: la cuenta es de la empresa y sus recargas se facturan a la empresa. Sirve para las flotas y para el acceso al panel. Un cliente que recibió una tarjeta regalada no lo tiene.</li>
+  <li><code>rfid_tags.company_id</code> deja de indicar el comprador: eso se consulta por la venta de la tarjeta.</li>
+</ul>
+
+<h2 id="reglas">Reglas de negocio</h2>
+
+<h3>Venta y activación de tarjetas</h3>
+<div class="scroll"><table>
+  <tr><th>Comprador</th><th>Factura en la venta</th><th>Monto al activarse</th><th>Factura al cargar</th></tr>
+  <tr><td><b>Empresa</b> (concesionaria)</td><td>A la empresa: tarjetas y montos</td><td>Saldo sin crédito fiscal</td><td>No</td></tr>
+  <tr><td><b>Persona particular</b></td><td>Solo la tarjeta</td><td>Saldo con crédito fiscal</td><td>Sí, a la persona o a S/N</td></tr>
+</table></div>
+<ul>
+  <li>El cliente activa la tarjeta desde la app con su <code>tag_code</code>.</li>
+  <li>Una tarjeta solo se puede activar una vez.</li>
+</ul>
+
+<h3>Medios de pago</h3>
+<div class="scroll"><table>
+  <tr><th>Medio</th><th>Dato obligatorio</th><th>Cuándo queda pagado</th><th>Cuándo se pueden activar las tarjetas</th></tr>
+  <tr><td>Libélula (QR o tarjeta)</td><td>Ninguno</td><td>Cuando Libélula confirma</td><td>Al confirmarse el pago</td></tr>
+  <tr><td>Efectivo</td><td>Ninguno</td><td>Al registrarlo</td><td>De inmediato</td></tr>
+  <tr><td>Transferencia bancaria</td><td>Número de comprobante</td><td>Al registrarlo</td><td>De inmediato</td></tr>
+  <tr><td>POS</td><td>Correlativo del POS</td><td>Al registrarlo</td><td>De inmediato</td></tr>
+  <tr><td>Crédito</td><td>Ninguno</td><td>Cuando la empresa paga</td><td>Desde que se emite la factura</td></tr>
+</table></div>
+<p>Una venta a crédito se cierra con "Registrar pago", indicando el medio real y su comprobante. Queda registrado quién cargó cada pago y cuándo.</p>
+
+<h3>Entradas de dinero a la billetera</h3>
+<div class="scroll"><table>
+  <tr><th>Origen</th><th>Saldo destino</th></tr>
+  <tr><td>Recarga desde la app (Libélula)</td><td>Según <code>invoicing_policy</code>: <code>recharge</code> → sin crédito fiscal; <code>usage</code> → con crédito fiscal</td></tr>
+  <tr><td>Recarga desde el panel</td><td>El operador elige. Si elige sin crédito fiscal, se factura en ese momento.</td></tr>
+  <tr><td>Activación de tarjeta</td><td>Según la marca de la tarjeta</td></tr>
+  <tr><td>Devolución</td><td>El mismo saldo del que salió el cobro</td></tr>
+  <tr><td>Transferencia de otro usuario</td><td>El mismo saldo del que salió en la billetera de origen</td></tr>
+</table></div>
+<h3 id="transferencias">Transferencia de saldo entre usuarios</h3>
+<p>Permite pasar saldo de una billetera a otra. Solo entre usuarios particulares: ni el origen ni el destino pueden ser cuentas de empresa (<code>users.company_id</code>). Casos de uso: un cliente que cambia de cuenta, soporte que mueve el saldo de una cuenta cerrada a la nueva del mismo cliente, o un cliente que regala saldo a otro.</p>
+<div class="scroll"><table>
+  <tr><th>Aspecto</th><th>Regla propuesta</th></tr>
+  <tr><td>Quién la hace</td><td>Desde el panel, un operador con permiso, indicando el motivo. Desde la app, el titular de la billetera.</td></tr>
+  <tr><td>Aviso por correo</td><td>En los dos casos se envía un correo al titular de la billetera de origen y al de la de destino, con el monto por tipo de saldo, la fecha, las dos cuentas y quién hizo la transferencia (el operador del panel, con su nombre, o el titular desde la app). Si el correo falla, la transferencia igual queda hecha y el envío se reintenta.</td></tr>
+  <tr><td>Saldo que sale</td><td>Primero el sin crédito fiscal y después el con crédito fiscal, igual que al cobrar una carga. En el panel el operador puede elegir de cuál.</td></tr>
+  <tr><td>Saldo que entra</td><td>Cada parte llega al mismo tipo de saldo del que salió. Una transferencia nunca convierte saldo con crédito fiscal en saldo sin crédito fiscal.</td></tr>
+  <tr><td>Saldo con crédito fiscal</td><td>Se puede transferir.</td></tr>
+  <tr><td>Límite diario desde la app</td><td>Monto máximo acumulado de transferencias salientes por usuario y por día calendario, según <code>America/La_Paz</code>. Se configura un único valor global en el panel, con valor inicial de <b>200 Bs por usuario al día</b>, común para todos los usuarios; no es una bolsa compartida entre usuarios. Suma ambos tipos de saldo. El servidor valida el acumulado y el nuevo envío en la misma operación protegida por bloqueo, para impedir que solicitudes simultáneas superen el límite. Las operaciones fallidas no consumen cupo y los reintentos de una misma transferencia cuentan una sola vez.</td></tr>
+  <tr><td>Factura</td><td>No se factura al transferir. La parte con crédito fiscal se factura a quien la consuma, con sus datos de facturación.</td></tr>
+  <tr><td>Movimientos</td><td>Un <code>TRANSFER_OUT</code> en el origen y un <code>TRANSFER_IN</code> en el destino, enlazados entre sí, creados en la misma operación y con los montos por tipo de saldo.</td></tr>
+  <tr><td>Validaciones</td><td>Origen y destino sin empresa y en la misma moneda; monto mayor a cero y no mayor al saldo disponible; billeteras distintas; destino habilitado. El origen puede estar deshabilitado solo si lo hace soporte desde el panel.</td></tr>
+  <tr><td>Destinatario en la app</td><td>Se busca por correo o teléfono exacto, se muestra el nombre parcial para confirmar y se pide la contraseña o el PIN antes de enviar.</td></tr>
+  <tr><td>Corrección</td><td>No se anula ni se borra: se corrige con una transferencia inversa.</td></tr>
+  <tr><td>Registro</td><td>Queda quién la hizo, cuándo, desde dónde (panel o app) y el motivo.</td></tr>
+</table></div>
+<p>Las dos billeteras se bloquean en orden de id antes de mover el saldo, para que dos transferencias cruzadas no se bloqueen entre sí ni se pisen con un cobro en curso.</p>
+<h3 id="devoluciones">Devoluciones</h3>
+<p><b>Cómo funcionan hoy.</b> El CMS hace un solo tipo de devolución, automática, al cerrar una carga:</p>
+<ul>
+  <li>Durante la carga se descuenta saldo por adelantado: un cobro inicial y luego descuentos a medida que avanza.</li>
+  <li>Al cerrarla se calcula el costo final. Si se descontó de más, la diferencia se devuelve en un movimiento <code>CREDIT</code> con la descripción "Reembolso Diferencia Carga #…". Si se descontó de menos, lo que falta se suma al mismo movimiento de consumo.</li>
+  <li>El dinero vuelve a la tarjeta si la carga fue con tarjeta física, o a la billetera en los demás casos. El movimiento siempre queda en la billetera del usuario, aunque el saldo haya vuelto a la tarjeta.</li>
+</ul>
+<p><b>Lo que no existe hoy.</b></p>
+<ul>
+  <li><b>Devolución manual desde el panel:</b> no hay acción para devolver saldo por una carga mal cobrada o por un reclamo.</li>
+  <li><b>Devolución de dinero al cliente:</b> el CMS no anula pagos ni pide reembolsos a Libélula; una recarga pagada no se puede devolver desde el sistema.</li>
+  <li><b>Tipo <code>REFUND</code>:</b> aparece en comentarios, colores del panel, reportes y en la exportación a SAP, pero ningún código lo crea; solo se genera <code>CREDIT</code>. La exportación a SAP del CMS filtra <code>REFUND</code> y no <code>CREDIT</code>, así que esas devoluciones no entran en ella.</li>
+</ul>
+<p><b>Con el plan.</b></p>
+<ul>
+  <li>La diferencia de cobro vuelve siempre a la billetera y al mismo tipo de saldo del que salió en esa sesión. El total devuelto nunca supera lo descontado en la sesión.</li>
+  <li>Un solo tipo de movimiento para devoluciones, en lugar de <code>REFUND</code> y <code>CREDIT</code>; los reportes y la exportación se ajustan a ese tipo.</li>
+  <li>Acción "Devolver" en el panel para corregir cargas mal cobradas mediante un abono a la billetera, con motivo obligatorio y registro de quién la hizo. Requiere un permiso específico de devolución manual, asignable directamente a usuarios o mediante perfiles. El servidor verifica ese permiso en cada solicitud y la acción solo se muestra a quienes lo tienen. Usa las mismas reglas de trazabilidad, límites e idempotencia que las demás devoluciones.</li>
+</ul>
+<h3 id="deshabilitar">Usuarios y billeteras: se deshabilitan, no se eliminan</h3>
+<p>El CMS no borra usuarios, billeteras ni movimientos. Una cuenta que se da de baja queda deshabilitada y conserva todo su historial.</p>
+<div class="scroll"><table>
+  <tr><th>Hoy</th><th>Con el plan</th></tr>
+  <tr><td>El panel permite eliminar usuarios, clientes, billeteras y movimientos, uno por uno o en lote.</td><td>Para usuarios, clientes y billeteras, las acciones se reemplazan por "Deshabilitar" y "Habilitar". Los movimientos financieros confirmados permanecen inmutables: no se borran, deshabilitan ni excluyen de la conciliación; se corrigen con otro movimiento compensatorio enlazado al original.</td></tr>
+  <tr><td>"Eliminar mi cuenta" en la app borra el usuario, su billetera y sus movimientos.</td><td>Deshabilita la cuenta; a los 30 días borra los datos personales. La billetera y los movimientos se conservan.</td></tr>
+  <tr><td>La app borra las recargas pendientes que el cliente cancela.</td><td>Quedan marcadas como canceladas.</td></tr>
+  <tr><td>La base borra en cascada la billetera y los movimientos al borrar un usuario.</td><td>La base rechaza el borrado mientras existan billetera o movimientos.</td></tr>
+</table></div>
+<p>Una cuenta deshabilitada no puede iniciar sesión ni cargar: se cierran sus sesiones de la app y sus tarjetas quedan bloqueadas en Steve. El saldo se conserva en la billetera.</p>
+
+<h3>"Eliminar mi cuenta" desde la app</h3>
+<p>Apple y Google exigen que la app permita eliminar la cuenta, y no aceptan que solo se deshabilite. Sí permiten conservar los registros que la ley obliga a guardar, si se le informa al cliente.</p>
+<div class="scroll"><table>
+  <tr><th>Dato</th><th>Qué pasa</th></tr>
+  <tr><td>Billetera, saldo, movimientos y cargas</td><td>Se conservan.</td></tr>
+  <tr><td>Facturas y sus datos fiscales (NIT/CI, razón social)</td><td>Se conservan.</td></tr>
+  <tr><td>Correo, teléfono, contraseña, acceso con Apple o Google, vehículos y token de notificaciones</td><td>Se borran al terminar el plazo de gracia.</td></tr>
+</table></div>
+<ul>
+  <li><b>Plazo de gracia de 30 días:</b> la cuenta queda deshabilitada. Si el cliente vuelve a iniciar sesión, se reactiva como estaba.</li>
+  <li><b>Después del plazo:</b> una tarea diaria borra los datos personales. La billetera queda asociada al NIT/CI.</li>
+  <li><b>Si el cliente vuelve más adelante:</b> soporte verifica su identidad y vuelve a vincular su billetera histórica, sin borrar movimientos ni duplicar saldo.</li>
+  <li><b>Mensaje en la app:</b> "Tu cuenta fue cerrada. Conservamos tus registros de facturación y tu saldo, como exige la normativa tributaria." La política de privacidad debe decir lo mismo.</li>
+</ul>
+<p>Deshabilitar una cuenta desde el panel no borra nada y es reversible.</p>
+
+<h3 id="recargo-tiempo">Recargo por tiempo configurable</h3>
+<p>El panel permite configurar en cada tarifa los minutos gratuitos, el precio por minuto en la moneda de la tarifa y el tipo de redondeo. Los minutos gratuitos son un entero mayor o igual a cero y el precio por minuto es mayor o igual a cero; el modo se elige de una lista cerrada:</p>
+<ul>
+  <li><b>Minutos completos:</b> se cobran solo los minutos completos que excedan el período gratuito.</li>
+  <li><b>Minuto iniciado:</b> cualquier fracción de minuto que exceda el período gratuito se cobra como un minuto completo.</li>
+  <li><b>Proporcional a los segundos:</b> se cobra el tiempo excedente dividido entre 60, sin redondear previamente los minutos.</li>
+</ul>
+<p>Primero se resta el período gratuito a la duración real de la sesión, sin permitir un excedente negativo; después se aplica el modo elegido y el precio por minuto. En los tres modos, el importe final del recargo se redondea a dos decimales. Se conserva el control de habilitación del recargo: si está deshabilitado, no se cobra.</p>
+<p><b>Ejemplo de validación:</b> con 30 minutos gratuitos, 2 Bs/minuto y una sesión de 31 minutos y 20 segundos, el recargo es 2,00 Bs por minutos completos, 4,00 Bs por minuto iniciado o 2,67 Bs proporcional a los segundos. Hasta los 30 minutos exactos, el recargo es cero en los tres modos. Estos valores ilustran el cálculo; no fijan los valores iniciales de las tarifas.</p>
+<p>La configuración se guarda con la sesión al iniciarla: cambiar estos parámetros afecta solo a las sesiones nuevas. El cobro, el detalle de factura y la estimación de la app usan las mismas reglas; durante la carga, la app muestra el recargo como estimado hasta el cierre.</p>
+<h3>Flotas</h3>
+<p>El modelo cubre las dos formas sin lógica especial de cobro:</p>
+<ul>
+  <li><b>La empresa paga:</b> una billetera de la empresa con varias tarjetas. Faltaría un límite de gasto por tarjeta y un reporte por tarjeta.</li>
+  <li><b>Cada conductor paga:</b> cada uno con su billetera personal. Ya funciona así.</li>
+</ul>
+
+<h2 id="factura">Factura del consumo con crédito fiscal</h2>
+<ul>
+  <li>Una factura por carga, solo si se cobró algo del saldo con crédito fiscal.</li>
+  <li>Cada concepto se prorratea con la misma proporción: lo cobrado de ese saldo sobre el total de la carga.</li>
+  <li>Energía: una línea por bloque horario, con los kWh prorrateados y la tarifa del bloque.</li>
+  <li>Cargo por conexión (con su descuento) y recargo por tiempo: cada uno en su línea.</li>
+  <li>Sin NIT/CI se factura a S/N.</li>
+  <li>Si Libélula falla, la factura queda en una cola de reintentos.</li>
+</ul>
+<p><b>Ejemplo:</b> carga de 50 Bs, de los cuales 30 Bs salen del saldo con crédito fiscal (60 %).</p>
+<div class="scroll"><table>
+  <tr><th>Línea</th><th>En la carga</th><th>En la factura (60 %)</th></tr>
+  <tr><td>Energía, bloque 1</td><td>12,00 kWh × 1,50 = 18,00</td><td>7,20 kWh × 1,50 = 10,80</td></tr>
+  <tr><td>Energía, bloque 2</td><td>8,00 kWh × 2,75 = 22,00</td><td>4,80 kWh × 2,75 = 13,20</td></tr>
+  <tr><td>Cargo por conexión</td><td>10,00 − descuento 5,00</td><td>6,00 − descuento 3,00</td></tr>
+  <tr><td>Recargo por tiempo</td><td>5,00</td><td>3,00</td></tr>
+  <tr><td><b>Total</b></td><td><b>50,00</b></td><td><b>30,00</b></td></tr>
+</table></div>
+
+<h3>kWh por bloque horario</h3>
+<p>Hoy los kWh de cada bloque se estiman repartiendo el total según el tiempo. Los tres cargadores actuales envían la lectura del medidor cada 5 segundos, así que se puede medir el consumo real de cada bloque. Un modelo nuevo puede enviarlas con otra frecuencia o no enviarlas: se valida por modelo antes de habilitarlo.</p>
+<div class="scroll"><table>
+  <tr><th>Comparación en 1.397 cargas (14 días)</th><th class="num">Valor</th></tr>
+  <tr><td>Energía facturada con el método actual</td><td class="num">77.079,61 Bs</td></tr>
+  <tr><td>Energía facturada con lecturas reales</td><td class="num">77.050,95 Bs</td></tr>
+  <tr><td>Diferencia neta</td><td class="num">+28,65 Bs (0,04 %)</td></tr>
+  <tr><td>Cargas que cruzan más de un bloque</td><td class="num">132 (9 %)</td></tr>
+  <tr><td>Diferencia por carga en esas 132</td><td class="num">entre −8,75 y +8,19 Bs</td></tr>
+</table></div>
+<p>El total casi no cambia, pero cada factura mostrará los kWh que realmente se consumieron en cada bloque. Si a una carga le faltan lecturas, se usa el reparto por tiempo y el desglose indica que es estimado.</p>
+<h2 id="etapas">Etapas</h2>
+<p>Qué incluye cada etapa. El orden de despliegue y las condiciones técnicas los define el equipo del CMS.</p>
+<div class="card stage"><div class="n">0</div><div>
+  <h3>Seguridad</h3>
+  <ul>
+    <li><code>/cards/lookup</code>: exigir autenticación, código exacto y límite de peticiones; no mostrar datos de otros clientes.</li>
+    <li>Proteger también <code>/reports</code>.</li>
+  </ul>
+</div></div>
+
+<div class="card stage"><div class="n">A</div><div>
+  <h3>Correcciones inmediatas</h3>
+  <ul>
+    <li>Tratar cada bloque de tarifa como intervalo que termina donde empieza el siguiente, para que no quede tiempo sin precio (<a href="#tarifas">detalle</a>).</li>
+    <li>Validar en el formulario de tarifas que no haya huecos ni superposiciones.</li>
+    <li>Corregir la búsqueda del bloque vigente para los bloques que terminan a medianoche.</li>
+    <li>Revisar cada 10–15 minutos las recargas pendientes en Libélula y acreditar las pagadas por el mismo camino que el aviso, sin acreditar dos veces.</li>
+    <li>Al cancelar una recarga pendiente, consultar antes a Libélula: si está pagada se acredita; si no, se marca como cancelada en vez de borrarse.</li>
+    <li>Regularizar los 643 Bs de las 8 recargas pagadas y no acreditadas, caso por caso y con aprobación (<a href="#pagos-libelula">detalle</a>).</li>
+    <li>Guardar en la sesión el vehículo elegido y sus datos.</li>
+  </ul>
+</div></div>
+
+<h3 id="pagos-libelula">Recargas pagadas en Libélula que no se acreditaron</h3>
+<p>Se cruzaron las 7.194 recargas de la app pagadas en Libélula entre junio y noviembre con sus movimientos en el CMS. En 8 casos el cliente pagó y no recibió el saldo:</p>
+<div class="scroll"><table>
+  <tr><th>Movimiento</th><th class="num">Bs</th><th>Pagado</th><th>Situación en el CMS</th></tr>
+  <tr><td>4022</td><td class="num">73</td><td>02/08</td><td>Pendiente; borrado el 07/09</td></tr>
+  <tr><td>4786</td><td class="num">100</td><td>11/08</td><td>Pendiente</td></tr>
+  <tr><td>5712</td><td class="num">5</td><td>18/08</td><td>Pendiente</td></tr>
+  <tr><td>7182</td><td class="num">50</td><td>30/08</td><td>Pendiente</td></tr>
+  <tr><td>10258</td><td class="num">50</td><td>23/09</td><td>Pendiente</td></tr>
+  <tr><td>16226</td><td class="num">100</td><td>28/10</td><td>Pendiente</td></tr>
+  <tr><td>18188</td><td class="num">250</td><td>07/11</td><td>Pendiente</td></tr>
+  <tr><td>18191</td><td class="num">15</td><td>07/11</td><td>Borrado</td></tr>
+  <tr><td><b>Total</b></td><td class="num"><b>643</b></td><td colspan="2"></td></tr>
+</table></div>
+<ul>
+  <li><b>Causa:</b> el CMS solo acredita cuando recibe el aviso de pago de Libélula o cuando el cliente vuelve de la pasarela. En estos casos Libélula registra que el aviso falló, y ninguna tarea revisa después los pendientes.</li>
+  <li><b>Pendientes borrados:</b> en dos casos el movimiento desapareció, probablemente porque el cliente canceló la recarga creyendo que el pago había fallado. Borrar un pendiente no consulta antes a Libélula.</li>
+  <li><b>Revisión periódica:</b> una tarea programada revisa cada 10–15 minutos las recargas pendientes y acredita los pagos confirmados por el mismo camino que el aviso y con el identificador original, de modo que un pago nunca se acredita dos veces.</li>
+  <li><b>Cancelación segura:</b> si Libélula dice que la deuda está pagada, se acredita; si no, se marca como cancelada en vez de borrarse (regla de <a href="#deshabilitar">no eliminar</a>).</li>
+  <li><b>Regularización propuesta:</b> verificar el estado actual de los 8 casos, descartar abonos por otra vía y aprobar cada ajuste antes de ejecutarlo.</li>
+</ul>
+<div class="note">
+  Un cliente pagó 150 Bs con una deuda cuyo movimiento desapareció; dos horas después se le acreditaron 150 Bs en otro movimiento, cuya deuda Libélula marca como no pagada. Su saldo es correcto, pero el registro no coincide con Libélula y conviene corregirlo para que Apolo concilie bien.
+</div>
+
+<h3 id="tarifas">Por qué hay que corregir los bloques de tarifa</h3>
+<p>Hasta el 13 de noviembre, cada bloque terminaba en una hora exacta y el siguiente empezaba un minuto después. Ese minuto no pertenecía a ningún bloque, así que no tenía precio.</p>
+<div class="scroll"><table>
+  <tr><th>Bloque (Tarifa Noviembre 2026)</th><th>Hasta el 13/11</th><th>Desde el 13/11 15:02</th><th class="num">Bs por kWh</th><th>Tiempo sin precio hoy</th></tr>
+  <tr><td>Bloque 1</td><td>00:01 – 07:00</td><td>00:00:00 – 06:59:59</td><td class="num">1,64</td><td>06:59:59 – 07:00:00</td></tr>
+  <tr><td>Bloque 2</td><td>07:01 – 18:00</td><td>07:00:00 – 17:59:59</td><td class="num">1,86</td><td>17:59:59 – 18:00:00</td></tr>
+  <tr><td>Bloque 3</td><td>18:01 – 23:00</td><td>18:00:00 – 22:59:59</td><td class="num">2,72</td><td>22:59:59 – 23:00:00</td></tr>
+  <tr><td>Bloque 4</td><td>23:01 – 00:00</td><td>23:00:00 – 23:59:59</td><td class="num">1,86</td><td>23:59:59 – 00:00:00</td></tr>
+</table></div>
+<ul>
+  <li>El cobro reparte los kWh de la carga según el tiempo que cae dentro de cada bloque. Lo que cae fuera de todos los bloques no se asigna y no se cobra.</li>
+  <li>Con la configuración anterior fueron 108 kWh sin cobrar en 14 días, unos 200 Bs; alrededor de 430 Bs al mes. Las tarifas desde mayo tenían el mismo defecto.</li>
+  <li>El 13/11 la tarifa se editó directamente: el hueco bajó a un segundo por cambio de bloque (4 segundos por día), pero no desaparece, porque el cálculo trata el fin de cada bloque como un instante y no como el inicio del siguiente.</li>
+</ul>
+<p><b>Corrección:</b> tratar cada bloque como intervalo semiabierto, desde su inicio hasta el inicio del siguiente (07:00, 18:00, 23:00 y 24:00), en el cobro, en la búsqueda del bloque vigente y en la validación del formulario. Así no queda tiempo sin precio con ninguna forma de escribir los horarios.</p>
+<p>La validación del formulario evita huecos y superposiciones en las tarifas siguientes.</p>
+<div class="note warn">
+  <b>Defecto relacionado, que se corrige en esta misma etapa.</b> La función que busca el bloque vigente en este momento (<code>Tariff::getCurrentPrices</code>) no reconoce un bloque que termina a medianoche. Con la configuración anterior, entre las 23:01 y las 00:00 devolvía el precio del bloque 1 (1,64) en lugar del bloque 4 (1,86); verificarlo también con los límites actuales. No afecta el cobro de la energía, que usa otro cálculo, pero sí el saldo mínimo que se exige al iniciar una carga a esa hora.
+</div>
+<div class="card stage"><div class="n">1</div><div>
+  <h3>Esquema</h3>
+  <ul>
+    <li>Columnas nuevas en <code>wallets</code>, <code>rfid_tags</code> y <code>wallet_transactions</code>; tabla <code>card_sales</code>.</li>
+    <li>Unicidad de <code>wallets.user_id</code>. NIT obligatorio y único para empresas compradoras.</li>
+    <li>Marca de cuenta deshabilitada en usuarios y billeteras. La base deja de borrar en cascada billeteras y movimientos.</li>
+    <li>Primero se agregan columnas y tablas compatibles. La conversión de <code>balance</code> a columna calculada se hace después, cuando todo el código use el nuevo servicio.</li>
+  </ul>
+</div></div>
+
+<div class="card stage"><div class="n">2</div><div>
+  <h3>Servicio único de saldos (<code>WalletLedger</code>)</h3>
+  <ul>
+    <li>Abona y descuenta con bloqueo y crea el movimiento en la misma operación. Consume primero el saldo sin crédito fiscal y después el con crédito fiscal.</li>
+    <li>Todo el código que hoy cambia saldos pasa a usarlo.</li>
+    <li>La regla “sin billetera no carga” se activa cuando todas las tarjetas habilitadas tienen billetera.</li>
+    <li>Operación de <a href="#transferencias">transferencia</a> entre billeteras, con el límite diario por usuario para los envíos desde la app.</li>
+    <li>Deshabilitar usuarios y billeteras en lugar de eliminarlos, en el panel y en "Eliminar mi cuenta" de la app. Las recargas canceladas quedan registradas.</li>
+    <li>Tarea diaria que borra los datos personales de las cuentas cerradas al terminar el plazo de gracia.</li>
+  </ul>
+</div></div>
+
+<div class="card stage"><div class="n">3</div><div>
+  <h3>kWh reales y factura del consumo</h3>
+  <ul>
+    <li>kWh por bloque calculados con las lecturas del medidor. En un modelo de cargador nuevo, verificar antes que envíe esas lecturas.</li>
+    <li>El mínimo de 1 kWh se refleja en las líneas de la factura.</li>
+    <li>Factura por carga del consumo con crédito fiscal, con cola de reintentos.</li>
+    <li>La app muestra el mismo costo que se cobra, por bloques.</li>
+  </ul>
+</div></div>
+
+<div class="card stage"><div class="n">4</div><div>
+  <h3>Venta de tarjetas y pagos en el panel</h3>
+  <ul>
+    <li>Venta individual y por lote, a empresa o a persona, con monto preasignado.</li>
+    <li>Medios de pago como lista cerrada, con comprobante obligatorio según el medio, y acción "Registrar pago".</li>
+    <li>Recargas con selector de saldo. Ya no se crean usuarios temporales <code>@evce.temp</code>.</li>
+    <li>Acción "Transferir saldo" en billeteras y clientes particulares, con permiso propio y motivo obligatorio; no aparece en cuentas de empresa.</li>
+    <li>Configuración global en el panel del monto máximo diario que cada usuario puede transferir desde la app, con valor inicial de <b>200 Bs</b>, editable por un operador autorizado y común para todos los usuarios.</li>
+    <li>Correo de aviso de transferencia a las dos partes, con quién la hizo, enviado en cola con reintentos. Hoy el CMS solo envía por correo el PIN de recuperación de contraseña; hay que confirmar que el servidor de correo de producción esté configurado.</li>
+    <li>Acción "Devolver" para corregir cobros de cargas mediante abono a la billetera, con motivo obligatorio y auditoría. Crear un permiso específico de devolución manual asignable a usuarios o perfiles, y comprobarlo en el servidor. Verificar acceso con permiso directo y por perfil, rechazo sin permiso y ausencia de doble abono al reintentar.</li>
+  </ul>
+</div></div>
+
+<div class="card stage"><div class="n">5</div><div>
+  <h3>Activación desde la app</h3>
+  <ul>
+    <li><code>POST /wallet/cards/activate</code>: vincula la tarjeta y pasa su monto a la billetera, una sola vez.</li>
+    <li>En la app móvil: pantalla "Vincular tarjeta" y los dos saldos.</li>
+    <li><code>POST /wallet/transfers</code> y pantalla "Transferir saldo", con confirmación, límite de intentos y límite de monto diario por usuario tomado de la configuración global. La app muestra el límite y el cupo diario restante; el servidor aplica la validación. Envía el mismo correo de aviso que el panel.</li>
+  </ul>
+</div></div>
+
+<div class="card stage"><div class="n">6</div><div>
+  <h3>Migración</h3>
+  <ul>
+    <li>Comando con modo de prueba (<code>--dry-run</code>) que genera un reporte antes de cambiar nada.</li>
+    <li>Reglas en <a href="#migracion">Migración de los datos actuales</a>.</li>
+    <li>Conciliar por billetera y tipo de saldo antes y después.</li>
+  </ul>
+</div></div>
+
+<div class="card stage"><div class="n">7</div><div>
+  <h3>Lectura de saldos, reportes y limpieza</h3>
+  <ul>
+    <li>La app recibe el total y los dos saldos.</li>
+    <li>Reportes y conciliación para todos los clientes, incluidas las empresas.</li>
+    <li>Convertir <code>balance</code> en columna calculada.</li>
+    <li>Eliminar <code>skip_wallet_update</code>.</li>
+    <li>Eliminar <code>rfid_tags.balance</code> solo cuando Apolo haya dejado de leerla.</li>
+  </ul>
+</div></div>
+
+<h2 id="apolo">Apolo y los asientos contables</h2>
+<p>SAP no consulta al CMS. Apolo copia 17 tablas de <code>stevedb</code> a su propia base y calcula los asientos de cada día.</p>
+<div class="scroll"><table>
+  <tr><th>Asiento</th><th>De dónde sale</th></tr>
+  <tr><td>Venta (ingreso diferido, IVA e IT)</td><td>Facturas de Libélula</td></tr>
+  <tr><td>Recaudación</td><td>Pagos de Libélula</td></tr>
+  <tr><td>Comisión Libélula</td><td>Lo recaudado por Libélula</td></tr>
+  <tr><td>Ingreso por energía</td><td>El costo total de cada carga (<code>charging_sessions.total_cost</code>)</td></tr>
+</table></div>
+<p>La activación de una tarjeta no es una factura ni un consumo, así que no genera asiento: Apolo solo tiene que ignorar ese tipo de movimiento.</p>
+
+<h3>Lo que el plan le cambia a Apolo</h3>
+<div class="scroll"><table>
+  <tr><th>Cambio en el CMS</th><th>Efecto en Apolo</th></tr>
+  <tr><td>Se elimina <code>rfid_tags.balance</code>.</td><td>Apolo la copia y la usa en sus reportes de saldo y en su revisión de billeteras. Si se borra antes de adaptarlo, su sincronización falla.</td></tr>
+  <tr><td>Dos saldos, <code>card_sales</code> y columnas nuevas.</td><td>No los ve hasta que se agreguen a su catálogo de columnas.</td></tr>
+  <tr><td>La empresa compradora pasa a <code>card_sales</code>.</td><td>Copia esa tabla y toma de ahí la empresa de cada venta. Detalle abajo.</td></tr>
+  <tr><td>Factura al consumir, por una parte de la carga.</td><td>Ese día genera la Venta por lo facturado y el Ingreso por energía por la carga completa. Por validar con contabilidad.</td></tr>
+  <tr><td>Pagos en efectivo, transferencia y POS.</td><td>La Recaudación sale de los pagos de Libélula. Por revisar cómo registra un cobro que no pasa por Libélula.</td></tr>
+  <tr><td>Transferencias de saldo entre usuarios.</td><td>No son ingreso ni cobro. Como solo se permiten entre particulares, el saldo queda en el mismo cliente de SAP (<code>CLIENTES_APP</code>) y no deberían generar asientos. La excepción es un particular que factura con el NIT de una empresa: sus recargas van en SAP a esa empresa, así que una transferencia desde o hacia él mueve saldo entre esa empresa y <code>CLIENTES_APP</code>. Por confirmar con contabilidad si eso necesita registro.</td></tr>
+  <tr><td>Dos saldos por billetera.</td><td>Su reparación de billeteras (<code>reparar_billetera</code>) debe adaptarse, o los saldos dejarán de coincidir con el historial.</td></tr>
+</table></div>
+
+<h3>Cómo identifica Apolo a la empresa compradora</h3>
+<p>Hoy Apolo deduce la empresa de cada factura probando cinco pistas en orden: la empresa del usuario del movimiento, la de la tarjeta, la del usuario de la carga, la de un usuario con el mismo correo o NIT/CI, y la empresa cuyo NIT coincide con el de la factura. Una venta de lote ya no tiene usuario ni billetera, así que casi todas dejan de aplicar.</p>
+<ul>
+  <li>Apolo agrega una pista nueva al principio: si el identificador de la factura coincide con una venta de tarjetas (<code>card_sales.libelula_identifier</code>), la empresa es la compradora de esa venta.</li>
+  <li>Deja de usar la empresa de la tarjeta para las cargas posteriores a la migración. Las demás pistas quedan como respaldo para los datos anteriores.</li>
+  <li>Envía a SAP como clientes las empresas que tengan al menos una venta de tarjetas.</li>
+</ul>
+<div class="scroll"><table>
+  <tr><th>Operación</th><th>Cliente en SAP</th></tr>
+  <tr><td>Venta de un lote a una concesionaria</td><td>La concesionaria, por su NIT</td></tr>
+  <tr><td>Venta de una tarjeta a un particular</td><td><code>CLIENTES_APP</code></td></tr>
+  <tr><td>Consumo del monto de una tarjeta regalada</td><td>Sin factura ni asiento de venta: ya se facturó a la concesionaria. En los reportes se atribuye a la concesionaria.</td></tr>
+  <tr><td>Recarga propia del cliente final y su consumo facturado, aunque use la tarjeta regalada</td><td><code>CLIENTES_APP</code></td></tr>
+  <tr><td>Recarga o consumo facturado de un particular que factura con el NIT de una empresa</td><td>La empresa dueña de ese NIT, como hoy</td></tr>
+  <tr><td>Recarga de la cuenta de una flota que paga la empresa</td><td>La empresa de esa cuenta</td></tr>
+</table></div>
+<p>El ingreso por energía no cambia: Apolo lo agrupa por fecha y sucursal, sin cliente.</p>
+
+<h3>Cómo se coordina</h3>
+<ul>
+  <li>Una línea de trabajo en Apolo, en paralelo: actualizar su catálogo y sus consultas antes de cada etapa del CMS que cambie el esquema.</li>
+  <li>Apolo conserva su copia para los asientos, porque guarda el historial y los datos tal como estaban el día de cada asiento. Las pantallas operativas pueden leer <code>stevedb</code> directamente.</li>
+  <li>Propuesta: que el CMS publique vistas con nombres y columnas fijos para Apolo. Así el CMS puede cambiar sus tablas internas sin romperlo.</li>
+</ul>
+
+<h2 id="migracion">Migración de los datos actuales</h2>
+<div class="scroll"><table>
+  <tr><th>Caso</th><th>Qué pasa</th></tr>
+  <tr><td>Tarjeta de un cliente particular</td><td>Se enlaza con su billetera y su saldo pasa a ella. No necesita activarla de nuevo.</td></tr>
+  <tr><td>Tarjeta corporativa en uso</td><td>Recibe una billetera provisional propia con su saldo sin crédito fiscal, hasta que el cliente la active desde la app.</td></tr>
+  <tr><td>Los 10 lotes ya vendidos a empresas</td><td>Se crea un registro en <code>card_sales</code> por cada lote, con su empresa compradora y su factura.</td></tr>
+  <tr><td>Tarjeta sin usuario o con usuario temporal</td><td>Billetera provisional propia, como las corporativas.</td></tr>
+  <tr><td>Recargas de tarjeta por Libélula que nunca se acreditaron</td><td>Se revisan contra Libélula y se acreditan las pagadas, con aprobación por caso.</td></tr>
+  <tr><td>Saldos actuales de billeteras</td><td>Sin crédito fiscal si ya se facturó o es cortesía; con crédito fiscal si está pendiente de facturación.</td></tr>
+</table></div>
+<h3>Tarjetas corporativas hoy</h3>
+<div class="scroll"><table>
+  <tr><th>Empresa</th><th class="num">Tarjetas</th><th class="num">Cargado (Bs)</th><th class="num">Facturado (Bs)</th></tr>
+  <tr><td>IMCRUZ</td><td class="num">30</td><td class="num">90.000</td><td class="num">60.000</td></tr>
+  <tr><td>HANSA</td><td class="num">20</td><td class="num">60.000</td><td class="num">40.000</td></tr>
+  <tr><td>SACI</td><td class="num">20</td><td class="num">60.000</td><td class="num">40.000</td></tr>
+  <tr><td>TAIYO MOTORS</td><td class="num">46</td><td class="num">108.000</td><td class="num">77.000</td></tr>
+  <tr><td>RODARIA</td><td class="num">40</td><td class="num">24.000</td><td class="num">20.000</td></tr>
+  <tr><td>GARENZA</td><td class="num">14</td><td class="num">4.200</td><td class="num">4.200</td></tr>
+  <tr><td><b>Total</b></td><td class="num"><b>170</b></td><td class="num"><b>346.200</b></td><td class="num"><b>241.200</b></td></tr>
+</table></div>
+<ul>
+  <li>El monto de los lotes ya se facturó a las empresas: el saldo que queda migra como saldo sin crédito fiscal.</li>
+  <li>La diferencia de 105.000 Bs es el descuento con el que se vendieron los lotes.</li>
+  <li>Electropoint tiene además 9 tarjetas (1.271,71 Bs) a nombre de tres personas.</li>
+</ul>
+<div class="note warn">
+  Los 241.200 Bs de lotes vendidos a crédito figuran como pendientes de pago en el CMS. Contabilidad debe confirmar si ya se cobraron.
+</div>
+
+<h2 id="pendientes">Pendientes de decidir</h2>
+<div class="scroll"><table>
+  <tr><th>Tema</th><th>Quién</th><th>Se necesita en la etapa</th></tr>
+  <tr><td>Confirmar estado actual y autorizar cada regularización de los 643 Bs documentados, responsable y aviso a los clientes.</td><td>Julio / Soporte</td><td>A</td></tr>
+  <tr><td>Ubicaciones de otras empresas (<code>locations.company_id</code>): quién factura la energía, cómo se reparte el ingreso y cómo se registra en Apolo.</td><td>Comercial / Contabilidad / Apolo</td><td>A, antes de habilitar la ubicación</td></tr>
+  <tr><td>Qué registros hay que conservar de una cuenta cerrada y por cuánto tiempo; confirmar el plazo de gracia de 30 días.</td><td>Contabilidad</td><td>2</td></tr>
+  <tr><td>Qué pasa con el saldo de una cuenta deshabilitada.</td><td>Julio / Contabilidad</td><td>2</td></tr>
+  <tr><td>Actualizar la política de privacidad y el texto de "Eliminar mi cuenta" en la app.</td><td>Julio / equipo de la app</td><td>2 y 5</td></tr>
+  <tr><td>Confirmar que las transferencias entre particulares no generan asientos en SAP, incluido el caso de un particular que factura con el NIT de una empresa.</td><td>Contabilidad</td><td>2 y 4</td></tr>
+  <tr><td>Tipo y número de documento para facturar a S/N en Libélula/SIAT.</td><td>Contabilidad / Libélula</td><td>3</td></tr>
+  <tr><td>Validar el prorrateo de la factura por consumo.</td><td>Contabilidad</td><td>3</td></tr>
+  <tr><td>Validar los asientos de Apolo cuando la factura se emite al consumir.</td><td>Contabilidad / Apolo</td><td>3</td></tr>
+  <tr><td>Cómo registra Apolo los cobros en efectivo, transferencia y POS.</td><td>Apolo</td><td>4</td></tr>
+  <tr><td>Si los lotes vendidos a crédito ya se cobraron.</td><td>Contabilidad</td><td>4 y 6</td></tr>
+  <tr><td>Flota: ¿paga la empresa o pagan sus conductores?</td><td>Comercial</td><td>4</td></tr>
+  <tr><td>Pantallas nuevas en la app móvil.</td><td>Equipo de la app</td><td>5</td></tr>
+</table></div>
+<footer>
+  Cifras históricas tomadas de la base de producción en consultas de solo lectura, el 12 y 13 de noviembre de 2026.
+  Este documento es un plan y no acredita implementación ni despliegue.
+</footer>
+</main>

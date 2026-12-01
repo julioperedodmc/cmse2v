@@ -1,0 +1,62 @@
+{
+  "capture": [
+    {
+      "db": "stevedb",
+      "captured_utc": "2026-11-15 22:57:36"
+    }
+  ],
+  "additional_capture": [
+    {
+      "captured_utc": "2026-11-15 23:00:20"
+    }
+  ],
+  "app_timezone": "UTC",
+  "sessions": 11664,
+  "completed": 9968,
+  "movements": 19269,
+  "first_session": "2026-05-27 19:32:27",
+  "last_session": "2026-11-15 22:53:47",
+  "completed_without_lock": 0,
+  "completed_cost_debit_mismatch": 0,
+  "credit_stopped": 22,
+  "credit_stopped_matching": 9,
+  "credit_stopped_matching_positive": 6,
+  "credit_stopped_matching_kwh": "0.3200",
+  "physical_identity_mismatches": 21,
+  "ledger_link_review": 40,
+  "ledger_link_classifications": {
+    "renamed_collision_reference": 20,
+    "no_current_user_or_tag": 20
+  },
+  "time_fee_enabled_current": 0,
+  "full_snapshots": 8430,
+  "full_snapshots_time_fee_enabled": 0,
+  "nonzero_recorded_time_fee": 0,
+  "current_price_snapshot_differences": 38,
+  "recorded_rate_snapshot_differences": 1,
+  "sessions_spanning_tariff_update": 12,
+  "interleaved_recharge_sessions": 532,
+  "chronological_discrepancies": 451,
+  "chronological_wallets": 217,
+  "cross_block_sessions": 832,
+  "physical_transactions": 9972,
+  "physical_closed": 9969,
+  "physical_ids_absent_in_cms": 0,
+  "sessions_with_vehicle_id": 0,
+  "sessions_with_vehicle_text": 0,
+  "virtual_completed": 9501,
+  "virtual_with_prior_registered_vehicle": 9333,
+  "long_window_cases": 0,
+  "max_duration_seconds": 16741.0,
+  "stop_request_counts": {
+    "different_numeric_id": 193,
+    "system": 51901,
+    "same_numeric_id": 4575
+  },
+  "versions": {
+    "laravel/framework": "v12.67.0",
+    "nesbot/carbon": "3.13.2"
+  },
+  "carbon_time_fee_reproduction": 0,
+  "synthetic_96h_allocated_kwh": 72
+}

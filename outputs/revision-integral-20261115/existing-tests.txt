@@ -1,0 +1,10 @@
+PHPUnit 11.5.48 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.5.12
+Configuration: /Users/julio/Projects/cmse2v/phpunit.xml
+
+.........                                                           9 / 9 (100%)
+
+Time: 00:00.309, Memory: 66.50 MB
+
+OK (9 tests, 22 assertions)

@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan: billeteras y tarjetas</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --text: #1b2330; --muted: #5b6676;
+    --line: #dfe3ea; --accent: #0b6e6e; --accent-soft: #e2f1f0;
+    --warn: #9a5b00; --warn-soft: #fdf1dc; --bad: #a3271f; --bad-soft: #fbe6e3;
+    --code: #eef0f4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161c; --surface: #1a2029; --text: #e6eaf0; --muted: #9aa6b6;
+      --line: #2c3441; --accent: #5cc8c2; --accent-soft: #17302f;
+      --warn: #f0b860; --warn-soft: #33290f; --bad: #f08a80; --bad-soft: #3a1b18;
+      --code: #232b36;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 920px; margin: 0 auto; padding: 32px 16px 64px; }
+  header { margin-bottom: 28px; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 1.3rem; margin: 40px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 24px 0 8px; }
+  p { margin: 0 0 12px; }
+  .sub { color: var(--muted); margin: 0; }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 4px; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: 0.88em; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+  .note { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 12px 14px; border-radius: 6px; margin: 0 0 14px; }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note.bad { border-color: var(--bad); background: var(--bad-soft); }
+  .scroll { overflow-x: auto; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .grid .card { margin: 0; }
+  .tag { display: inline-block; font-size: 0.75rem; font-weight: 700; letter-spacing: .03em; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-bottom: 6px; }
+  .stage { display: grid; grid-template-columns: 44px 1fr; gap: 14px; }
+  .stage .n { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: var(--surface); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .stage h3 { margin: 0 0 4px; }
+  .stage ul { margin-bottom: 0; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin-bottom: 14px; }
+  .flow div { flex: 1 1 150px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 0.92rem; }
+  .flow b { display: block; color: var(--accent); }
+  nav { font-size: 0.93rem; }
+  nav a { color: var(--accent); text-decoration: none; margin-right: 14px; white-space: nowrap; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 0.88rem; }
+  @media print { body { background: #fff; } .card, .scroll, .flow div { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Plan: billeteras, tarjetas y facturación</h1>
+  <p class="sub">CMS E2V · diseño acordado al 13 de noviembre de 2026 · revisión integral y actualización de alcance y secuencia del 15 de noviembre de 2026 · implementación pendiente</p>
+</header>
+
+<nav>
+  <a href="#resumen">Resumen</a>
+  <a href="#problemas">Problemas actuales</a>
+  <a href="#revision-adicional">Hallazgos adicionales</a>
+  <a href="#verificacion-produccion">Verificación en producción</a>
+  <a href="#bloqueantes">Bloqueantes y secuencia</a>
+  <a href="#trazabilidad">Trazabilidad R01–R31</a>
+  <a href="#modelo">Modelo</a>
+  <a href="#reglas">Reglas</a>
+  <a href="#factura">Factura</a>
+  <a href="#etapas">Etapas</a>
+  <a href="#apolo">Apolo</a>
+  <a href="#migracion">Migración</a>
+  <a href="#pendientes">Pendientes</a>
+  <a href="#aceptacion">Criterios de habilitación</a>
+</nav>
+
+<h2 id="resumen">Resumen</h2>
+<div class="note">
+  Cada cliente tendrá <b>una sola billetera con dos saldos</b>: uno sin crédito fiscal y otro con crédito fiscal.
+  Las <b>tarjetas dejan de tener saldo propio</b> y gastan de la billetera. Se venden con un monto preasignado
+  y solo funcionan cuando el cliente las activa desde la app; en ese momento el monto pasa a su billetera.
+</div>
+<ul>
+  <li>Se factura una sola vez cada monto: al entrar (saldo sin crédito fiscal) o al consumirse (saldo con crédito fiscal).</li>
+  <li>Las tarjetas se siguen usando igual en el cargador: se pasan por el lector y la carga empieza sin abrir la app.</li>
+  <li>Todo cambio de saldo pasa por un único servicio, con historial que permite conciliar cada billetera.</li>
+</ul>
+<div class="note bad">
+  <b>No se debe desplegar en el orden antiguo A/0 → 1 → 2 → … → 6.</b> La activación de <code>WalletLedger</code> necesita
+  primero una auditoría, un backfill operativo y la vinculación de todas las tarjetas habilitadas; de lo contrario,
+  las tarjetas históricas quedarían sin billetera y no podrían cargar. La secuencia obligatoria revisada es
+  <b>0 → A → B → 1 → 2 → 3 → 4 → 5 → 6 → 7</b>. Las etapas 0 y A contienen contenciones que no se postergan;
+  B separa la preparación indispensable de la regularización histórica posterior. Ninguna regularización económica
+  se ejecuta sin conciliación, respaldo y aprobación específica.
+</div>
+
+<h2 id="problemas">Problemas actuales que el plan resuelve</h2>
+<div class="scroll"><table>
+  <tr><th>Problema</th><th>Efecto</th><th>Se resuelve en</th></tr>
+  <tr><td>Si el aviso de pago de Libélula no llega, la recarga queda pendiente para siempre: nada revisa los pendientes.</td><td>8 clientes pagaron 643 Bs que no se les acreditaron.</td><td>Etapa A (la conciliación automática se habilita después de 1)</td></tr>
+  <tr><td>El cliente puede cancelar una recarga pendiente que ya pagó.</td><td>El movimiento se borra y el pago se pierde (2 de los 8 casos).</td><td>Etapa A</td></tr>
+  <tr><td>Hasta el 13/11 las tarifas dejaban un minuto sin bloque en cada cambio de horario; la tarifa vigente todavía deja un segundo.</td><td>108 kWh sin cobrar en 14 días (unos 430 Bs al mes) con la configuración anterior; hoy, 4 segundos por día.</td><td>Etapa A</td></tr>
+  <tr><td><code>/cards/lookup</code> es público y acepta códigos parciales.</td><td>Expone saldo, dueño y cargas de cualquier tarjeta.</td><td>Etapa 0</td></tr>
+  <tr><td>El historial mezcla saldos de billetera y de tarjeta.</td><td>No se puede conciliar a clientes con tarjetas ni a empresas.</td><td>Etapas 1 y 2</td></tr>
+  <tr><td>Al eliminar un usuario se borran su billetera y todos sus movimientos.</td><td>Se pierde el respaldo contable de ese cliente.</td><td>Etapas 1 y 2</td></tr>
+  <tr><td>Las tarjetas sin usuario o sin billetera cargan sin que se les descuente.</td><td>Cargas gratis.</td><td>Etapa 2</td></tr>
+  <tr><td>Los saldos se modifican en 8 lugares distintos, sin bloqueo.</td><td>Actualizaciones que se pisan; 8 tarjetas con saldo negativo.</td><td>Etapa 2</td></tr>
+  <tr><td>Una recarga de tarjeta física pagada con Libélula desde el panel nunca se acredita.</td><td>El cliente paga y la tarjeta queda con el mismo saldo. Hasta hoy nadie usó esa combinación.</td><td>Etapas 2 y 6</td></tr>
+  <tr><td>Con menos de 1 kWh se cobra 1 kWh, pero la factura detalla los kWh reales.</td><td>La factura suma menos de lo cobrado.</td><td>Etapa 3</td></tr>
+  <tr><td>Los pagos manuales no guardan comprobante y el medio de pago es texto libre.</td><td>39 pagos manuales (23.800 Bs) sin respaldo.</td><td>Etapa 4</td></tr>
+</table></div>
+
+<h2 id="revision-adicional">Hallazgos adicionales · 15 de noviembre de 2026</h2>
+<div class="note warn">
+  <b>Alcance de la evidencia:</b> revisión del código local y pruebas aisladas, sin cambios en producción.
+  Se reprodujeron el recargo por tiempo en cero, el cambio de costo al editar la tarifa pese a existir una copia guardada,
+  el reparto incompleto en sesiones de varios días y el descarte de los atributos del vehículo.
+  Los demás hallazgos se identificaron siguiendo el código. Los ejemplos de esta tabla son sintéticos y no representan pérdidas medidas;
+  el alcance real en producción de H1–H9 se documenta en <a href="#verificacion-produccion">Verificación en producción</a>.
+  H10–H12 se añadieron después, al revisar qué ocurre al agregar ubicaciones y estaciones, a partir del código desplegado y de Apolo; no se midieron en producción.
+</div>
+<p><b>Prioridad inmediata:</b> en la etapa 0, retirar la acreditación sin pago (H13) y las demás contenciones de seguridad, incluida la parada de sesiones ajenas (H3). En la etapa A, proteger el cierre financiero (H1), proteger las sesiones antes de editar tarifas (H4) y, antes de agregar ubicaciones o estaciones, resolver la tarifa por ubicación y bloquear estaciones incompletas (H10–H12). La recuperación de cierres atrasados (H6) también se habilita en A, sobre el modelo actual y con el pagador registrado en la sesión. La conciliación automática de Libélula se prepara en A y se habilita después de B y 1. El recargo por tiempo (H2) está deshabilitado en todas las tarifas, según la <a href="#verificacion-produccion">verificación en producción</a>: se corrige en la etapa A, antes de habilitarlo en cualquier tarifa. Estos puntos se suman a las correcciones anteriores.</p>
+<div class="scroll"><table>
+  <tr><th>ID / prioridad</th><th>Problema adicional y evidencia local</th><th>Corrección y criterio de aceptación</th><th>Etapa</th></tr>
+  <tr><td>H1 · Alta</td><td>Una sesión se marca <code>Completed</code> antes de terminar el cobro; el monitor omite después las sesiones completadas. <code>financial_locked_at</code> se guarda antes de completar el cierre y puede impedir recuperarlo. El sincronizador también marca completadas sin cerrar el cobro.<br><code>MonitorActiveTransactions.php:96,164,224</code>; <code>BillingService.php:499</code>; <code>SyncSteveSessions.php:124</code>.</td><td>Separar el fin físico de la carga, el cierre financiero y la emisión de factura. El ajuste de saldo, sus movimientos y la marca de cierre se confirman en una misma transacción; la factura se reintenta por separado. Una interrupción antes o después de cada paso debe recuperarse sin perder ni duplicar el cobro. En A se incorporan los campos mínimos y estas garantías al cierre actual, antes de habilitar su recuperación; en 1 se completa el esquema y en 2 se integra el cierre con <code>WalletLedger</code>, conservando las claves de idempotencia y las marcas existentes.</td><td>A, 1 y 2</td></tr>
+  <tr><td>H2 · Alta</td><td>El recargo por tiempo usa una duración negativa en Carbon 3. Prueba: 120 minutos, 30 gratuitos y 2 Bs/min producen cero en lugar de 180 Bs.<br><code>BillingService.php:106</code>.</td><td>Calcular la duración en el sentido correcto. Hacer configurables por tarifa los minutos gratuitos, el precio por minuto y el modo de cálculo: minutos completos, minuto iniciado o proporcional a los segundos. Aplicar el redondeo solo al tiempo que exceda el período gratuito y redondear el importe final a dos decimales. Verificar los tres modos, los límites del período gratuito y las fracciones de minuto. La prueba descrita debe producir 180 Bs en los tres modos.</td><td>A</td></tr>
+  <tr><td>H3 · Alta</td><td>Si la petición de parada incluye <code>transaction_id</code>, no se comprueba que pertenezca al usuario y a la estación. La búsqueda restringida se hace solo cuando se omite el identificador.<br><code>ChargingSessionController.php:331</code>.</td><td>Autorizar siempre la sesión y su estación antes de enviar la orden a SteVe; cualquier excepción de operador debe requerir permiso explícito. Una solicitud sobre una sesión ajena debe rechazarse sin enviar ninguna orden.</td><td>0</td></tr>
+  <tr><td>H4 · Alta</td><td>El cobro usa la tarifa de la relación actual e ignora sus precios guardados en <code>applied_tariff_snapshot</code>. La protección de edición de tarifas usadas está comentada. Prueba: la misma carga pasa de 20 a 40 Bs al cambiar el precio de 2 a 4.<br><code>BillingService.php:25</code>; <code>Tariff.php:23</code>.</td><td>Guardar al inicio los precios y reglas aplicables, incluidos los minutos gratuitos, el precio por minuto y el modo de redondeo del recargo, y usarlos en los cálculos posteriores. Versionar las modificaciones de tarifa. Editar una tarifa no debe cambiar una sesión ya iniciada; las sesiones nuevas sí deben tomar la versión correspondiente. Antes de corregir los horarios, proteger las sesiones en curso con su versión o copia completa. Si una sesión antigua no tiene respaldo suficiente para reconstruir sus reglas originales, reportarla para revisión sin sustituirlas silenciosamente por las nuevas.</td><td>A y 3</td></tr>
+  <tr><td>H5 · Alta</td><td>Los descuentos incrementales reescriben el importe y <code>balance_after</code> del movimiento anterior sin cambiar su fecha original. Si entra una recarga durante la carga, el historial deja de cuadrar cronológicamente aunque el saldo final sea correcto. Es distinto de mezclar saldos de tarjetas y billeteras.<br><code>BillingService.php:429,540</code>.</td><td>Crear movimientos inmutables para cada descuento y ajuste, enlazados a la sesión; agruparlos solo para mostrarlos. Verificar una secuencia de descuento, recarga y otro descuento: cada saldo posterior debe coincidir al ordenar por fecha e id. Un movimiento confirmado no se elimina ni se deshabilita: cualquier corrección financiera se registra con un movimiento compensatorio enlazado al original.</td><td>2 y 7</td></tr>
+  <tr><td>H6 · Alta</td><td>El monitor selecciona solo las últimas 20 transacciones terminadas. Tras una caída con más cierres acumulados, las anteriores pueden quedar fuera; sincronizar el estado no ejecuta su cobro.<br><code>MonitorActiveTransactions.php:37</code>; <code>SteveDataSource.php:309,392</code>.</td><td>Procesar con paginación o cola todas las sesiones sin cierre financiero, independientemente de su antigüedad o estado físico. Simular más de 20 cierres durante una caída y comprobar que todos se recuperan una sola vez.</td><td>A</td></tr>
+  <tr><td>H7 · Media</td><td>La app calcula el costo con un único precio, mientras el cobro reparte por bloques. Descarta además lecturas de potencia cero y puede mostrar una lectura positiva anterior.<br><code>ChargingSessionController.php:121,155</code>.</td><td>Compartir el cálculo de precios con el cobro y distinguir estimación en curso de total final. Seleccionar las lecturas más recientes con unidades explícitas, aceptando cero. Comprobar una carga que cruza bloques y otra que deja de consumir.</td><td>3 y 7</td></tr>
+  <tr><td>H8 · Media</td><td>El controlador envía vehículo, marca, modelo y placa al crear la sesión, pero no están en <code>$fillable</code>; Eloquent descarta los atributos. Reproducido en memoria.<br><code>ChargingSessionController.php:290</code>; <code>ChargingSession.php:16</code>.</td><td>Verificar el esquema y persistir el vehículo y sus datos al iniciar. Al consultar de nuevo la sesión deben mantenerse los datos seleccionados, aunque después se modifique el vehículo del perfil.</td><td>A</td></tr>
+  <tr><td>H9 · Media</td><td>El reparto por bloques contempla únicamente los días −1, 0, 1 y 2 respecto al inicio. Prueba: una carga de 96 horas con 96 kWh a 2 Bs/kWh asigna 72 kWh y 144 Bs, en vez de 96 kWh y 192 Bs.<br><code>BillingService.php:347</code>.</td><td>Recorrer todo el intervalo de la sesión y conservar la suma de energía al repartirla. Verificar sesiones de varios días y medianoche; la prueba descrita debe asignar los 96 kWh completos.</td><td>3</td></tr>
+  <tr><td>H10 · Alta</td><td>Las tarifas son globales y se eligen por vigencia, no por ubicación. Si la tarifa de la estación venció, se toma cualquier tarifa vigente (la de inicio más reciente), luego la última vencida y al final <code>Tariff::first()</code>, la más antigua; el cobro también recurre a <code>Tariff::first()</code> si la sesión no tiene tarifa. La sincronización asigna a una estación nueva la tarifa vigente más reciente sin mirar su ubicación. Con ubicaciones de precios distintos, una estación puede cobrar con la tarifa de otra.<br>Además, el inicio desde la app calcula el saldo mínimo con la tarifa resuelta, pero guarda en la sesión <code>stations.tariff_id</code> aunque esté vencida, y toma la moneda de esa tarifa con <code>USD</code> por defecto; puede explicar sesiones en USD con tarifa en BOB como las de la verificación.<br><code>Tariff.php:194</code>; <code>BillingService.php:25</code>; <code>SyncSteveStatus.php:57</code>; <code>ChargingSessionController.php:296,300</code>.</td><td>Asignar la tarifa por ubicación, con excepción explícita por estación, y resolver la versión vigente solo dentro de esa asignación; la sesión guarda la versión y la moneda resueltas. Si una estación no tiene tarifa aplicable, la app no inicia la carga y se alerta. Las cargas con tarjeta las autoriza SteVe sin pasar por el CMS: esa estación debe quedar no disponible en SteVe (H11) y cualquier sesión que llegue igual queda en revisión sin cobrarse con otra tarifa; nunca se toma la tarifa de otra ubicación ni la más antigua. Verificar dos ubicaciones con precios distintos, el cambio de mes y una estación sin tarifa.</td><td>A y 1</td></tr>
+  <tr><td>H11 · Alta</td><td>La sincronización crea la estación sin ubicación (<code>location_id</code> admite nulos). Si una carga comienza antes de que la estación exista en el CMS, el monitor la registra en la estación 1 y el conector 1. La misma sincronización vuelve a marcar la estación como activa en cada pasada (R13), así que hoy no se puede mantener deshabilitada desde el CMS.<br><code>MonitorActiveTransactions.php:155</code>; <code>SyncSteveStatus.php:47</code>.</td><td>No crear ni cobrar sesiones con una estación o conector desconocidos: dejarlas pendientes de revisión y alertar. Una estación nueva queda deshabilitada en el CMS (requiere R13) y no disponible en SteVe hasta tener ubicación, tarifa y sucursal contable; la forma de bloquearla en SteVe (registro pendiente o no disponible) se valida con el modelo de cargador. Verificar una carga en un cargador recién registrado en SteVe y todavía no sincronizado.</td><td>A</td></tr>
+  <tr><td>H12 · Media</td><td>Apolo asigna la sucursal contable con una tabla manual de ubicación a sucursal (<code>AccountingBranchLocation</code>). Una ubicación sin asignar, o una estación sin ubicación, se contabiliza sin aviso en la sucursal por defecto <code>SCCEN</code>.<br>Apolo: <code>AccountingSimulationService.cs:1116</code>.</td><td>Exigir la sucursal de Apolo antes de habilitar una ubicación, y que Apolo reporte las cargas de ubicaciones sin asignar en lugar de enviarlas a la central. Verificar una ubicación nueva sin asignar: debe aparecer como excepción, no en <code>SCCEN</code>.</td><td>A y 7</td></tr>
+</table></div>
+
+<h3>Definiciones adicionales necesarias</h3>
+<ul>
+  <li><b>Procedencia del saldo:</b> los dos acumulados fiscales no identifican por sí solos qué parte viene de una concesionaria, una recarga propia o una transferencia. Conservar el origen por entrada o lote y sus asignaciones de consumo, devolución y transferencia, para poder atribuir el consumo a la empresa compradora sin deducirlo de la tarjeta utilizada. Dentro de cada tipo fiscal se consume por orden de entrada: primero las entradas más antiguas (FIFO), ordenadas por fecha de acreditación y, en caso de empate, por id. Las devoluciones restituyen las asignaciones originales en orden inverso al descuento dentro de cada tipo fiscal, sin superar lo descontado y todavía no devuelto.</li>
+  <li><b>Pagos tardíos o de resultado incierto:</b> la conciliación no puede limitarse a pendientes de las últimas 48 horas. También debe cubrir deudas antiguas no conciliadas, canceladas y solicitudes fallidas por timeout que pudieron registrarse en Libélula. Conservar el identificador original, consultar el estado real y acreditar una sola vez. Un error de conexión no demuestra falta de pago.</li>
+  <li><b>Migración y convivencia:</b> definir cómo se reconstruye el saldo remanente cuando hubo consumo parcial, cortesías y descuentos. Preparar un corte coordinado para que el código anterior deje de escribir <code>balance</code> antes de convertirlo en una columna calculada; agregar columnas por sí solo no garantiza compatibilidad. Conciliar antes y después por billetera, tipo de saldo y moneda, con prueba de reversión del despliegue.</li>
+</ul>
+
+<h2 id="verificacion-produccion">Verificación en producción de H1–H9 · 15 de noviembre de 2026</h2>
+<div class="note">
+  <b>Alcance:</b> consultas de solo lectura a <code>stevedb</code> (captura 18:57 de Bolivia): 11.664 sesiones, 19.269 movimientos, 1.749 billeteras, 1.921 tarjetas, nueve tarifas y 9.972 transacciones físicas de SteVe, del 27/05 al 15/11/2026.
+  No se modificaron saldos, movimientos, tarifas ni servicios, y no se enviaron órdenes, facturas ni pagos.
+  Informe completo, CSV de casos y scripts reproducibles: <a href="../verificacion-h1-h9-20261115/informe.md"><code>outputs/verificacion-h1-h9-20261115/informe.md</code></a>.
+</div>
+<p>El código desplegado difiere del local en <code>BillingService</code>, <code>MonitorActiveTransactions</code>, <code>ChargingSession</code> y <code>Tariff</code> (concesionarias, parqueo y moneda), pero <b>ninguna diferencia corrige H1–H9</b>: los nueve defectos siguen presentes en producción. La tarifa de noviembre ya no tiene el hueco de un minuto; el algoritmo de intervalos todavía deja un segundo entre bloques (etapa A).</p>
+<div class="scroll"><table>
+  <tr><th>ID</th><th>Evidencia en producción</th><th>Conclusión</th></tr>
+  <tr><td>H1</td><td>Las 9.968 <code>Completed</code> tienen <code>financial_locked_at</code> y costo igual al débito (±0,01). Hay 22 <code>CreditStopped</code> sin cierre.</td><td>No aparece el patrón de cierre incompleto, pero la marca se escribe antes de terminar: su presencia no prueba el débito ni la factura. Los <code>CreditStopped</code> se revisan uno a uno.</td></tr>
+  <tr><td>H2</td><td>Recargo deshabilitado en las nueve tarifas y en las 8.430 copias completas; <code>time_fee = 0</code> en todas las sesiones. Con el Carbon desplegado el caso de 180 Bs devuelve 0.</td><td>Defecto presente, <b>sin deuda histórica</b>. Se corrige antes de habilitar el recargo.</td></tr>
+  <tr><td>H3</td><td>El controlador desplegado coincide con el local. 56.669 <code>STOP_REQUEST</code>: 193 con emisor numérico distinto del propietario.</td><td>Vulnerabilidad presente; <b>no se demuestra abuso</b>, porque <code>operator_id</code> mezcla usuarios móviles y operadores remotos. Registrar emisor, tipo de identidad, ruta y permiso.</td></tr>
+  <tr><td>H4</td><td>38 sesiones con copia distinta de los precios actuales; 1 con copia distinta del desglose cobrado (sesión 27: 1,773 frente a 1,77 Bs/kWh, −0,14 Bs). 12 sesiones cruzan una actualización de su tarifa.</td><td>Exposición real; los 38 casos no son cobros erróneos. El único desacuerdo directo se revisa sin recobrar.</td></tr>
+  <tr><td>H5</td><td>532 cargas con una recarga durante su intervalo; en 451 cargas de 217 billeteras el saldo posterior no cuadra cronológicamente.</td><td><b>Inconsistencia confirmada</b>, no pérdida de saldo. Los desfases no se suman ni se abonan.</td></tr>
+  <tr><td>H6</td><td>El límite de 20 sigue en el código. Los 9.972 identificadores físicos tienen registro en el CMS.</td><td>No hay transacciones ausentes al corte, pero sin historial de caídas no se puede atribuir ni descartar una omisión concreta.</td></tr>
+  <tr><td>H7</td><td>832 cargas completadas reparten energía en más de un bloque.</td><td>Diferencia de cálculo presente; no se conserva lo mostrado en la app, así que no se cuantifica.</td></tr>
+  <tr><td>H8</td><td>Ninguna de las 11.664 sesiones tiene vehículo, marca, modelo o placa; 9.333 cargas tenían un vehículo registrado antes del inicio.</td><td><b>Ausencia confirmada</b>. No se asigna retroactivamente el vehículo actual del perfil.</td></tr>
+  <tr><td>H9</td><td>La sesión más larga dura 4 h 39 min; la reproducción con el método desplegado asigna 72 de 96 kWh.</td><td>Defecto presente, <b>sin sesiones reales expuestas</b>.</td></tr>
+</table></div>
+
+<h3>Casos para revisión individual</h3>
+<ul>
+  <li><b>Cierres y referencias:</b> de los 22 <code>CreditStopped</code>, 13 no coinciden en fecha con la transacción física que hoy ocupa su identificador; los otros 9 suman 0,32 kWh con costo cero y moneda USD en tarifa BOB. Hay 21 sesiones con identidad física discordante y 40 <code>Completed</code> sin enlace verificable a sus movimientos (20 <code>OLD-COLLISION</code>, 20 sin usuario ni tarjeta actuales). Las listas se solapan y no prueban cobros omitidos.</li>
+  <li><b>Tarifa:</b> la sesión 27 y los 12 intervalos que cruzan una actualización, como candidatos y no como errores demostrados.</li>
+  <li><b>Paradas:</b> los 193 casos con emisor distinto, sin calificarlos como ataques.</li>
+</ul>
+
+<h3>Regularización acordada a partir de la evidencia</h3>
+<ol>
+  <li><b>Hacia adelante:</b> todas las correcciones de H1–H9 se mantienen en sus etapas, incluidas H2 y H9 aunque no tengan importe histórico.</li>
+  <li><b>Sin ajustes masivos:</b> no se reejecutan cierres, no se retiran marcas financieras en bloque y no se aplican cobros ni devoluciones a partir de estos conteos.</li>
+  <li><b>Revisión manual:</b> conciliar cierres especiales, colisiones y excepciones de enlace con referencias originales, pagos y movimientos antes de decidir cada caso.</li>
+  <li><b>H5:</b> conservar copia de la evidencia anterior a la corrección; reconstruir la presentación cronológica solo con respaldo y proponer un movimiento compensatorio únicamente si se demuestra un saldo final incorrecto.</li>
+  <li><b>Tarifas y vehículos:</b> no sustituir copias incompletas por la tarifa actual ni asignar vehículos sin evidencia de la selección.</li>
+</ol>
+<p>Cualquier devolución, recobro, cambio de movimientos, reasignación de referencias o actualización de vehículos requiere una decisión específica con la lista de casos y su respaldo.</p>
+
+<h2 id="bloqueantes">Bloqueantes adicionales y secuencia obligatoria</h2>
+<div class="note bad">
+  <b>Actualización de alcance del 15 de noviembre de 2026.</b> Se contrastaron el plan, el código local,
+  <code>origin/main</code>, las pruebas diagnósticas y los flujos de Libélula, RFID, migración, facturación y SteVe.
+  Los R01–R31 provienen de la <a href="../revision-integral-20261115/informe.md">revisión integral</a>; sus 18 pruebas y
+  50 aserciones reproducen defectos, no certifican correcciones. H13–H29 detallan las nuevas condiciones de diseño.
+  No se ejecutaron cambios en producción ni pruebas destructivas.
+</div>
+<p><b>Orden obligatorio:</b> <b>0 → A → B → 1 → 2 → 3 → 4 → 5 → 6 → 7</b>. La antigua etapa 6 se divide:
+B audita y agrega el esquema mínimo compatible para hacer el backfill antes de activar <code>WalletLedger</code>; la etapa 1 completa sus restricciones y la etapa 6 conserva
+la regularización histórica y el corte final. Ninguna etapa se habilita solo porque sus columnas existan: debe cumplir
+sus criterios de datos, seguridad, conciliación y compatibilidad.</p>
+<div class="scroll"><table>
+  <tr><th>ID / prioridad</th><th>Problema pasado por alto</th><th>Decisión y criterio de aceptación</th><th>Etapa</th></tr>
+  <tr><td>H13 / R01 · Crítica</td><td><code>POST /wallet/topup</code> permite a un cliente autenticado crear saldo <code>COMPLETED</code> sin pago ni permiso. Migrarlo tal cual a <code>WalletLedger</code> conservaría la vulnerabilidad.<br><code>WalletController.php:122–176</code>; <code>routes/api.php:74</code>.</td><td>Retirar el endpoint de la API de clientes o convertirlo en solicitud pendiente. Toda recarga manual exige permiso de caja, evidencia, auditoría, operación idempotente y pago confirmado. La prueba existente que hoy acredita sin HTTP debe pasar a verificar rechazo.</td><td>0</td></tr>
+  <tr><td>H14 · Crítica</td><td>Activar solo con <code>tag_code</code> permitiría reclamar tarjetas ajenas y sus billeteras provisionales; un límite por cuenta no impide enumeración distribuida. El PIN tampoco evita clonar un UID y presentarlo directamente al cargador sin pasar por la app.</td><td>La activación nueva exige estado <code>SOLD</code> elegible, venta pagada o crédito autorizado, secreto aleatorio independiente del UID almacenado como hash, reautenticación y límites por tarjeta, usuario, IP y dispositivo. Tarjetas vinculadas, bloqueadas o migradas en uso solo se reasignan por soporte autorizado y auditado. Añadir alertas, bloqueo rápido y detección de usos concurrentes o imposibles para RFID clonado.</td><td>0, 1 y 5</td></tr>
+  <tr><td>H15 · Alta</td><td>Libélula se consulta por <code>pagado</code>, pero se abona el importe editable de la fila local sin contrastar importe, moneda, comercio ni beneficiario.</td><td>Conservar un snapshot inmutable de cada deuda y comparar identificador, comercio, importe bruto/neto, descuento, moneda, operación, beneficiario e ID externo antes de acreditar. Toda diferencia queda en excepción sin abono. Administradores no pueden reescribir el snapshot ni movimientos confirmados.</td><td>A y 1</td></tr>
+  <tr><td>H16 · Alta</td><td>La idempotencia por ID local permite que dos filas compartan una deuda y ambas abonen; <code>libelula_identifier</code> no es único. El nuevo <code>card_sales</code> agrega otro dominio que podría reclamar el mismo pago.</td><td>Definir una clave económica canónica proveedor/comercio/identificador y una relación única pago externo → operación acreditable, incluida la exclusión entre recargas y ventas. Inventariar duplicados antes del índice y probar dos filas conciliándose simultáneamente.</td><td>B y 1</td></tr>
+  <tr><td>H17 · Alta</td><td>Cada checkout crea otra deuda pagable; el webhook devuelve 200 aunque no procese, los replays consultan otra vez, la validación manual admite doble abono y <code>GET /wallet</code> consulta secuencialmente todos los pendientes.</td><td>Exigir <code>Idempotency-Key</code>, reutilizar/caducar checkouts abiertos, crear inbox durable y deduplicar eventos. Acusar 2xx solo tras persistir/procesar, con backoff para fallos transitorios y salida temprana para finalizados. Bloquear transición manual <code>PENDING → COMPLETED</code>, con comprobante único cuando aplique. Ninguna lectura de saldo ejecuta efectos financieros ni ráfagas externas.</td><td>A, 1 y 4</td></tr>
+  <tr><td>H18 · Crítica</td><td>La sesión no fija quién la paga: monitor y sincronizador vuelven a resolver el dueño actual de la tarjeta; activarla o reasignarla durante una carga cambia la billetera de los débitos posteriores y de la devolución.</td><td>Guardar al inicio <code>funding_wallet_id</code>, pagador, procedencia y datos facturables inmutables. Hasta que exista, la recuperación de cierres de A (H6) usa el usuario, la tarjeta y la billetera registrados en la sesión, que el monitor y el sincronizador ya no sobrescriben, y envía a revisión los casos con cambio de dueño. Todos los débitos, ajustes, devoluciones y reintentos usan esa identidad. Activación o reasignación solo afecta sesiones futuras o se bloquea mientras exista una activa.</td><td>B, 1 y 2</td></tr>
+  <tr><td>H19 · Crítica</td><td>Una recarga puede quedar disponible como saldo supuestamente ya facturado aunque Libélula haya fallado. La cola propuesta solo cubría facturas de consumo.</td><td>Separar <code>PAID/PENDING_INVOICE</code> de <code>AVAILABLE_NON_FISCAL</code>. Toda entrada no fiscal tiene obligación de factura durable e idempotente y no puede gastarse hasta confirmarla, salvo cortesía explícita con origen y autorización propios. Las conciliaciones suman saldo pendiente y disponible por separado.</td><td>A, 1 y 2</td></tr>
+  <tr><td>H20 · Crítica</td><td><code>WalletLedger</code> y la regla “sin billetera no carga” se activaban antes del backfill; los índices únicos precedían a la revisión de duplicados.</td><td>Antes de 1 y 2, B debe enlazar tarjetas y billeteras, inicializar saldos y procedencia, congelar pagadores de sesiones activas y resolver duplicados. Los índices se crean después sobre datos congelados. La regla restrictiva solo se habilita cuando toda tarjeta habilitada tiene exactamente una fuente efectiva de saldo.</td><td>B, 1 y 2</td></tr>
+  <tr><td>H21 · Crítica</td><td>Una billetera provisional por cada tarjeta contradice <code>wallets.user_id</code> único y actualmente obligatorio; un lote comparte hoy un mismo usuario. Sintetizar usuarios mezcla custodia y titularidad contable.</td><td>Elegir un propietario polimórfico o billetera provisional con <code>user_id</code> nulo y alcance por tarjeta, con una restricción SQL que expresa exactamente la excepción. No crear usuarios temporales. La activación histórica transfiere el pasivo existente y cierra la entrada provisional; nunca genera un segundo abono.</td><td>B y 1</td></tr>
+  <tr><td>H22 · Crítica</td><td>Devolver saldo fiscal después de facturar permite volver a consumirlo y facturarlo sin anulación, nota de crédito ni asiento compensatorio en Apolo.</td><td>Distinguir devolución antes/después de factura. La posterior requiere un evento fiscal compensatorio autorizado, enlazado e idempotente, propagado a Libélula/Apolo según corresponda. Hasta validarlo, bloquear la devolución manual de consumos facturados. Conciliar carga neta, factura, devolución y documento compensatorio.</td><td>3, 4 y 7</td></tr>
+  <tr><td>H23 · Alta</td><td>El plan exige kWh fraccionados, pero el adaptador actual convierte <code>cantidad</code> a entero; tampoco hay regla para residuos de redondeo entre líneas, descuentos, impuestos y total.</td><td>Permitir y verificar cantidades decimales en todos los adaptadores. Definir precisión interna, redondeo por línea y asignación determinista del residuo. La suma de líneas y descuentos debe igualar importe, impuestos y total fiscal; probar varios bloques y proporciones no exactas.</td><td>3</td></tr>
+  <tr><td>H24 · Alta</td><td>Migrar toda una tarjeta corporativa como no fiscal mezcla el lote original con recargas posteriores de otro tratamiento. Completar o fallar pagos puede reemplazar metadata necesaria para reconstruir orígenes.</td><td>Reconstruir entradas y consumos por tarjeta, separando lote, recarga, plástico, descuento, cortesía, <code>skip_wallet_update</code> y remanente. Preservar snapshots y cambiar metadata destructiva por anexos/versiones. Usar logs solo como evidencia complementaria, nunca como prueba única.</td><td>B y 6</td></tr>
+  <tr><td>H25 · Alta</td><td>Los dos escalares no resuelven moneda, pospago, deuda, consumo reservado ni un ajuste final mayor al disponible. Una transferencia puede retirar saldo mientras queda energía por cerrar.</td><td>Antes del ledger decidir BOB único o saldos por moneda; nunca sumar monedas ni convertir sin tipo, fecha y redondeo guardados. Definir saldo disponible, reservas de sesiones activas, faltante de cierre y pospago por tipo fiscal. Rechazar operaciones incompatibles y probar transferencia seguida de ajuste final.</td><td>B, 1 y 2</td></tr>
+  <tr><td>H26 · Alta</td><td>El bloqueo RFID en SteVe no es confiable: errores solo se registran, el bloqueo usa expiración y otro sincronizador puede reactivar el CMS desde <code>blocked</code>.</td><td>Definir fuente de verdad, <code>desired_state</code>/<code>applied_state</code>, outbox durable, reintentos, read-back y alertas de divergencia. Normalizar bloqueo y expiración. Probar SteVe caído durante venta, activación, pérdida, deshabilitación y migración, sin repetir el abono al reconciliar.</td><td>A, 1 y 5</td></tr>
+  <tr><td>H27 · Alta</td><td>El corte no define sesiones abiertas o terminadas no importadas ni lectores antiguos/nuevos que suman billetera y tarjeta. Puede duplicar saldo mostrado, gasto o débitos parciales.</td><td>Inventariar y drenar o migrar cada sesión con <code>debited_amount</code>, watermarks y fuente de financiación. Conciliar el conjunto pre-corte hasta su cierre total. En cada instante existe una sola fuente de saldo por tarjeta; las lecturas nunca suman saldo legacy y migrado. Probar convivencia y reversión.</td><td>B, 2 y 6</td></tr>
+  <tr><td>H28 · Alta</td><td>Al registrarse otra vez se crea una billetera vacía que impide vincular la histórica por unicidad. NIT repetible, UID o última recarga no prueban identidad.</td><td>Definir adopción/fusión atómica: retirar solo una billetera nueva sin actividad o transferir internamente con trazabilidad, sin borrar movimientos. Exigir verificación independiente, expediente, doble aprobación para montos relevantes y aviso al contacto histórico verificado.</td><td>2 y 4</td></tr>
+  <tr><td>H29 · Alta</td><td><code>pagado = 1</code> no concilia liquidación bancaria, comisión, moneda, fecha ni reversos posteriores; una vez completado, el estado deja de consultarse.</td><td>Implantar conciliación de tres puntas: obligación local, pago externo y liquidación bancaria neta/comisión. Registrar excepciones como pago no acreditado, acreditado no liquidado, importe discordante, duplicado y reverso posterior. Los reversos generan revisión y movimientos compensatorios aprobados, nunca borrado ni débito automático ambiguo.</td><td>A, 4 y 7</td></tr>
+</table></div>
+
+<h2 id="trazabilidad">Trazabilidad de la revisión integral R01–R31</h2>
+<p>Los hallazgos ya documentados se incorporan al trabajo y dejan de ser una lista paralela. El detalle, evidencia y pruebas se conserva en
+<a href="../revision-integral-20261115/informe.md"><code>outputs/revision-integral-20261115/informe.md</code></a>.</p>
+<div class="scroll"><table>
+  <tr><th>Hallazgos</th><th>Incorporación al plan</th></tr>
+  <tr><td>R01</td><td>H13, etapa 0: eliminar acreditación sin pago.</td></tr>
+  <tr><td>R02, R15 y R16</td><td>Etapa A con H1/H6: separar cobro, importación y obligación fiscal; impedir doble débito, borrado de costos y facturas no obligatorias.</td></tr>
+  <tr><td>R03–R12 y R29</td><td>Etapa 0: autorización de roles, SAP, scripts, credenciales, secretos, Google/PIN, sesiones, estaciones, control remoto y retorno de pago.</td></tr>
+  <tr><td>R13 y R14</td><td>Etapa A: la sincronización no reactiva estaciones ni sobrescribe administración; selección explícita y comprobada de fuente SteVe.</td></tr>
+  <tr><td>R17 y R18</td><td>Etapas A/3: contrato CI/NIT/complemento y datos fiscales por operación; generador PDF y rutas descargables verificados.</td></tr>
+  <tr><td>R19–R22</td><td>Etapa A: build, imagen, instalador y manifiestos reproducibles con web, monitor, scheduler, workers y broadcasting necesarios.</td></tr>
+  <tr><td>R23, R30 y R31</td><td>Etapas 4/7: programación y entrega de notificaciones, tabla <code>notifications</code> y convención UTC/fechas locales en escritura y reportes.</td></tr>
+  <tr><td>R24–R26</td><td>Etapa 7: moneda separada, KPI de ingreso uniforme y conciliación por ledger sin contar dos veces devoluciones.</td></tr>
+  <tr><td>R27</td><td>Etapas 0/A: actualizar dependencias de forma controlada y repetir auditorías y pruebas.</td></tr>
+  <tr><td>R28</td><td>H25, etapas B/1/2: crédito disponible, reservas y límite pospago definidos antes del cobro.</td></tr>
+</table></div>
+
+<h2 id="modelo">Modelo de datos</h2>
+<div class="grid">
+  <div class="card">
+    <span class="tag">BILLETERA</span>
+    <p>Una por usuario (<code>wallets.user_id</code> único), salvo el subtipo provisional por tarjeta definido en H21.</p>
+    <ul>
+      <li><code>balance_non_fiscal</code>: sin crédito fiscal y disponible.</li>
+      <li><code>balance_fiscal</code>: con crédito fiscal y disponible.</li>
+      <li><code>balance</code>: la suma de los disponibles, calculada por la base, sin mezclar monedas.</li>
+      <li>Importes pendientes de factura, reservas y deuda/pospago, si se habilita, se representan por separado.</li>
+      <li>Propietario y subtipo explícitos: personal, empresa o provisional por tarjeta; nunca usuarios temporales sintéticos.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <span class="tag">TARJETA</span>
+    <p>Sin saldo propio después del corte; una única billetera efectiva (<code>wallet_id</code>).</p>
+    <ul>
+      <li><code>preloaded_amount</code>: monto con el que se vendió.</li>
+      <li><code>preloaded_fiscal</code>: a qué saldo va al activarse; las entradas históricas conservan su clasificación individual.</li>
+      <li><code>activated_at</code>, <code>card_sale_id</code> y estado elegible explícito.</li>
+      <li><code>activation_code_hash</code>: secreto de activación obligatorio para tarjetas nuevas, distinto del UID.</li>
+      <li>Estados de sincronización SteVe <code>desired_state</code>/<code>applied_state</code> e historial de reasignaciones.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <span class="tag">VENTA DE TARJETAS</span>
+    <p>Tabla nueva <code>card_sales</code>: un lote de una o más tarjetas.</p>
+    <ul>
+      <li>Comprador: empresa o persona.</li>
+      <li>Datos de facturación al momento de la venta.</li>
+      <li>Medio de pago, estado y factura.</li>
+      <li><code>libelula_identifier</code>: clave económica única en la que se pidió la factura a Libélula, coordinada con las recargas.</li>
+      <li>Snapshot inmutable de deuda, pago, comprador y datos fiscales; obligaciones y estados separados de pago, factura y liquidación.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <span class="tag">MOVIMIENTOS</span>
+    <p><code>wallet_transactions</code> registra de qué saldo salió o entró cada monto.</p>
+    <ul>
+      <li><code>rfid_tag_id</code>: qué tarjeta lo generó.</li>
+      <li>Montos y saldos separados por tipo de saldo.</li>
+      <li>Movimientos inmutables, con enlace a la sesión y a las entradas de saldo de origen; la agrupación por carga se hace en la consulta.</li>
+      <li>Claves de idempotencia por operación y claves externas únicas; el pago, el saldo y la factura tienen estados independientes.</li>
+      <li>Tipos nuevos: <code>CARD_SALE</code>, <code>CARD_REDEEM</code>, <code>TRANSFER_OUT</code> y <code>TRANSFER_IN</code>. La redención histórica se registra como transferencia/cierre del pasivo provisional, no como entrada adicional.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <span class="tag">SESIÓN DE CARGA</span>
+    <p>La identidad financiera se congela al inicio y no depende de cambios posteriores de la tarjeta o del perfil.</p>
+    <ul>
+      <li><code>funding_wallet_id</code>, pagador y procedencia inmutables.</li>
+      <li>Versión de tarifa, moneda y snapshot de datos facturables y vehículo.</li>
+      <li>Débitos parciales y watermark para migrar o recuperar sin repetir consumos.</li>
+      <li>Estados independientes: físico, financiero, obligación fiscal y liquidación.</li>
+    </ul>
+  </div>
+</div>
+
+<h3>Los dos saldos</h3>
+<div class="scroll"><table>
+  <tr><th>Saldo</th><th>Qué contiene</th><th>¿Se factura al consumir?</th></tr>
+  <tr><td><b>Sin crédito fiscal</b></td><td>Dinero ya facturado al entrar, o de cortesía.</td><td>No</td></tr>
+  <tr><td><b>Con crédito fiscal</b></td><td>Dinero todavía no facturado.</td><td>Sí, por la parte consumida</td></tr>
+</table></div>
+<p>Al cobrar una carga se usa primero el saldo sin crédito fiscal y después el otro. Las devoluciones revierten los descuentos de esa sesión: primero la parte con crédito fiscal, hasta el importe efectivamente descontado y todavía no devuelto de ese tipo, y después la parte sin crédito fiscal. Cada devolución restaura también las entradas de origen correspondientes.</p>
+
+<p><b>Orden dentro de cada tipo fiscal:</b> se consume primero lo que entró primero (FIFO por fecha de acreditación e id). Al devolver, se revierten primero los descuentos más recientes de ese tipo, restaurando sus entradas originales. Por ejemplo, si se consumen 100 Bs de una concesionaria y luego 20 Bs de una recarga propia, ambos sin crédito fiscal, una devolución de 30 Bs restituye 20 Bs a la recarga propia y 10 Bs a la entrada de la concesionaria. Las transferencias conservan la procedencia de las entradas que se trasladan.</p>
+
+<h3>Ciclo de una tarjeta</h3>
+<div class="flow">
+  <div><b>1. Vendida</b>Sin billetera, con su monto guardado. Bloqueada en Steve.</div>
+  <div><b>2. Activada</b>El cliente la vincula desde la app. El monto pasa a su billetera.</div>
+  <div><b>3. En uso</b>Carga pasando la tarjeta por el lector. Se cobra de la billetera.</div>
+  <div><b>4. Bloqueada</b>Por pérdida o baja. El saldo queda en la billetera.</div>
+</div>
+
+<h3>Empresas</h3>
+<div class="scroll"><table>
+  <tr><th>Rol</th><th>Cómo se representa</th><th>Ejemplo</th></tr>
+  <tr><td>Dueña de una ubicación</td><td><code>locations.company_id</code> (ya existe)</td><td>Electropoint</td></tr>
+  <tr><td>Compradora de lotes de tarjetas</td><td><code>card_sales.buyer_company_id</code> (nuevo)</td><td>Concesionarias que regalan tarjetas a sus clientes</td></tr>
+</table></div>
+<p>Una misma empresa puede tener los dos roles.</p>
+<ul>
+  <li>Una empresa compradora debe tener NIT, y el NIT no puede repetirse entre empresas. Es su código de cliente en SAP.</li>
+  <li>En usuarios particulares el NIT/CI de facturación sí puede repetirse, como hoy.</li>
+  <li><code>users.company_id</code> se conserva con un solo significado: la cuenta es de la empresa y sus recargas se facturan a la empresa. Sirve para las flotas y para el acceso al panel. Un cliente que recibió una tarjeta regalada no lo tiene.</li>
+  <li><code>rfid_tags.company_id</code> deja de indicar el comprador: eso se consulta por la venta de la tarjeta.</li>
+</ul>
+
+<h2 id="reglas">Reglas de negocio</h2>
+
+<h3>Venta y activación de tarjetas</h3>
+<div class="scroll"><table>
+  <tr><th>Comprador</th><th>Factura en la venta</th><th>Monto al activarse</th><th>Factura al cargar</th></tr>
+  <tr><td><b>Empresa</b> (concesionaria)</td><td>A la empresa: tarjetas y montos</td><td>Saldo sin crédito fiscal</td><td>No</td></tr>
+  <tr><td><b>Persona particular</b></td><td>Solo la tarjeta</td><td>Saldo con crédito fiscal</td><td>Sí, a la persona o a S/N</td></tr>
+</table></div>
+<ul>
+  <li>El cliente activa una tarjeta nueva elegible desde la app con <code>tag_code</code> y su secreto independiente de activación; el UID por sí solo nunca autoriza la reclamación de saldo.</li>
+  <li>Solo se activa una venta <code>SOLD</code> pagada o a crédito autorizado. Una tarjeta vinculada, bloqueada o migrada en uso requiere el flujo separado de soporte de H14 y H28.</li>
+  <li>Dos activaciones concurrentes no pueden acreditar ni vincular dos veces; una redención histórica conserva el pasivo global y no crea saldo nuevo.</li>
+</ul>
+
+<h3>Medios de pago</h3>
+<div class="scroll"><table>
+  <tr><th>Medio</th><th>Dato obligatorio</th><th>Cuándo queda pagado</th><th>Cuándo se pueden activar las tarjetas</th></tr>
+  <tr><td>Libélula (QR o tarjeta)</td><td>Ninguno</td><td>Cuando Libélula confirma</td><td>Al confirmarse el pago</td></tr>
+  <tr><td>Efectivo</td><td>Ninguno</td><td>Al registrarlo</td><td>De inmediato</td></tr>
+  <tr><td>Transferencia bancaria</td><td>Número de comprobante</td><td>Al registrarlo</td><td>De inmediato</td></tr>
+  <tr><td>POS</td><td>Correlativo del POS</td><td>Al registrarlo</td><td>De inmediato</td></tr>
+  <tr><td>Crédito</td><td>Ninguno</td><td>Cuando la empresa paga</td><td>Desde que se emite la factura</td></tr>
+</table></div>
+<p>Una venta a crédito se cierra con "Registrar pago", indicando el medio real y su comprobante. Queda registrado quién cargó cada pago y cuándo.</p>
+<p>Los momentos de la tabla requieren validación del servidor y registro idempotente, no una marca editable de “pagado”. Activar y disponer del saldo son condiciones distintas: la parte no fiscal solo se puede gastar con factura confirmada (H19), incluso en una venta a crédito autorizada. En Libélula se conserva y contrasta el snapshot de deuda y el identificador económico del pago.</p>
+
+<h3>Entradas de dinero a la billetera</h3>
+<div class="scroll"><table>
+  <tr><th>Origen</th><th>Saldo destino</th></tr>
+  <tr><td>Recarga desde la app (Libélula)</td><td>Según <code>invoicing_policy</code>: <code>recharge</code> → sin crédito fiscal; <code>usage</code> → con crédito fiscal</td></tr>
+  <tr><td>Recarga desde el panel</td><td>El operador elige. Si elige sin crédito fiscal, se factura en ese momento.</td></tr>
+  <tr><td>Activación de tarjeta</td><td>Según la marca de la tarjeta</td></tr>
+  <tr><td>Devolución</td><td>El mismo saldo del que salió el cobro</td></tr>
+  <tr><td>Transferencia de otro usuario</td><td>El mismo saldo del que salió en la billetera de origen</td></tr>
+</table></div>
+<div class="note warn">
+  <b>Disponibilidad condicionada:</b> “pago confirmado” y “saldo no fiscal disponible” no son el mismo estado.
+  Una entrada destinada al saldo sin crédito fiscal queda primero <code>PENDING_INVOICE</code> y solo pasa a
+  <code>AVAILABLE_NON_FISCAL</code> cuando su factura de entrada está confirmada. Las cortesías siguen un origen
+  y autorización separados. Las entradas con crédito fiscal sí quedan pendientes de factura al consumo.
+</div>
+
+<h3 id="transferencias">Transferencia de saldo entre usuarios</h3>
+<p>Permite pasar saldo de una billetera a otra. Solo entre usuarios particulares: ni el origen ni el destino pueden ser cuentas de empresa (<code>users.company_id</code>). Casos de uso: un cliente que cambia de cuenta, soporte que mueve el saldo de una cuenta cerrada a la nueva del mismo cliente, o un cliente que regala saldo a otro.</p>
+<div class="scroll"><table>
+  <tr><th>Aspecto</th><th>Regla propuesta</th></tr>
+  <tr><td>Quién la hace</td><td>Desde el panel, un operador con permiso, indicando el motivo. Desde la app, el titular de la billetera.</td></tr>
+  <tr><td>Aviso por correo</td><td>En los dos casos se envía un correo al titular de la billetera de origen y al de la de destino, con el monto por tipo de saldo, la fecha, las dos cuentas y quién hizo la transferencia (el operador del panel, con su nombre, o el titular desde la app). Si el correo falla, la transferencia igual queda hecha y el envío se reintenta.</td></tr>
+  <tr><td>Saldo que sale</td><td>Primero el sin crédito fiscal y después el con crédito fiscal, igual que al cobrar una carga. En el panel el operador puede elegir de cuál.</td></tr>
+  <tr><td>Saldo que entra</td><td>Cada parte llega al mismo tipo de saldo del que salió. Una transferencia nunca convierte saldo con crédito fiscal en saldo sin crédito fiscal.</td></tr>
+  <tr><td>Saldo con crédito fiscal</td><td>Se puede transferir.</td></tr>
+  <tr><td>Límite diario desde la app</td><td>Monto máximo acumulado de transferencias salientes por usuario y por día calendario, según <code>America/La_Paz</code>. Se configura un único valor global en el panel, con valor inicial de <b>200 Bs por usuario al día</b>, común para todos los usuarios; no es una bolsa compartida entre usuarios. Suma ambos tipos de saldo. El servidor valida el acumulado y el nuevo envío en la misma operación protegida por bloqueo, para impedir que solicitudes simultáneas superen el límite. Las operaciones fallidas no consumen cupo y los reintentos de una misma transferencia cuentan una sola vez.</td></tr>
+  <tr><td>Factura</td><td>No se factura al transferir. La parte con crédito fiscal se factura a quien la consuma, con sus datos de facturación.</td></tr>
+  <tr><td>Movimientos</td><td>Un <code>TRANSFER_OUT</code> en el origen y un <code>TRANSFER_IN</code> en el destino, enlazados entre sí, creados en la misma operación y con los montos por tipo de saldo.</td></tr>
+  <tr><td>Validaciones</td><td>Origen y destino sin empresa y en la misma moneda; monto mayor a cero y no mayor al saldo disponible menos reservas de sesiones activas y ajustes pendientes; billeteras distintas; destino habilitado. El origen puede estar deshabilitado solo si lo hace soporte desde el panel. El faltante de un cierre sigue la regla H25, no una transferencia posterior.</td></tr>
+  <tr><td>Destinatario en la app</td><td>Se busca por correo o teléfono exacto, se muestra el nombre parcial para confirmar y se pide la contraseña o el PIN antes de enviar.</td></tr>
+  <tr><td>Corrección</td><td>No se anula ni se borra: se corrige con una transferencia inversa.</td></tr>
+  <tr><td>Registro</td><td>Queda quién la hizo, cuándo, desde dónde (panel o app) y el motivo.</td></tr>
+</table></div>
+<p>Las dos billeteras se bloquean en orden de id antes de mover el saldo, para que dos transferencias cruzadas no se bloqueen entre sí ni se pisen con un cobro en curso.</p>
+
+<h3 id="devoluciones">Devoluciones</h3>
+<p><b>Cómo funcionan hoy.</b> El CMS hace un solo tipo de devolución, automática, al cerrar una carga:</p>
+<ul>
+  <li>Durante la carga se descuenta saldo por adelantado: un cobro inicial y luego descuentos a medida que avanza.</li>
+  <li>Al cerrarla se calcula el costo final. Si se descontó de más, la diferencia se devuelve en un movimiento <code>CREDIT</code> con la descripción "Reembolso Diferencia Carga #…". Si se descontó de menos, lo que falta se suma al mismo movimiento de consumo.</li>
+  <li>El dinero vuelve a la tarjeta si la carga fue con tarjeta física, o a la billetera en los demás casos. El movimiento siempre queda en la billetera del usuario, aunque el saldo haya vuelto a la tarjeta.</li>
+</ul>
+<p><b>Lo que no existe hoy.</b></p>
+<ul>
+  <li><b>Devolución manual desde el panel:</b> no hay acción para devolver saldo por una carga mal cobrada o por un reclamo.</li>
+  <li><b>Devolución de dinero al cliente:</b> el CMS no anula pagos ni pide reembolsos a Libélula; una recarga pagada no se puede devolver desde el sistema.</li>
+  <li><b>Tipo <code>REFUND</code>:</b> aparece en comentarios, colores del panel, reportes y en la exportación a SAP, pero ningún código lo crea; solo se genera <code>CREDIT</code>. La exportación a SAP del CMS filtra <code>REFUND</code> y no <code>CREDIT</code>, así que esas devoluciones no entran en ella.</li>
+</ul>
+<p><b>Con el plan.</b></p>
+<ul>
+  <li>La diferencia de cobro vuelve siempre a la billetera y al mismo tipo de saldo del que salió en esa sesión. Se devuelve primero la parte con crédito fiscal, sin superar su importe descontado y todavía no devuelto, y luego la parte sin crédito fiscal. El total devuelto nunca supera el total descontado y todavía no devuelto de la sesión.</li>
+  <li>Un solo tipo de movimiento para devoluciones, en lugar de <code>REFUND</code> y <code>CREDIT</code>; los reportes y la exportación se ajustan a ese tipo. Cada devolución queda enlazada a los descuentos originales y restaura el remanente de sus entradas de origen, conservando empresa compradora, tipo fiscal y moneda. Dentro de cada tipo fiscal se revierten primero las asignaciones descontadas más recientemente, ordenadas por fecha de descuento e id en sentido descendente, hasta completar la devolución. Se mantiene la prioridad de devolver primero la parte con crédito fiscal.</li>
+  <li>Verificar descuentos de una misma sesión procedentes de ambos tipos fiscales y de varias entradas, con una recarga intermedia y devoluciones parciales repetidas: deben conservarse los orígenes y los límites por descuento; reintentar la misma devolución no debe abonar otra vez.
+  </li>
+  <li>Acción "Devolver" en el panel para corregir cargas mal cobradas mediante un abono a la billetera, con motivo obligatorio y registro de quién la hizo. Requiere un permiso específico de devolución manual, asignable directamente a usuarios o mediante perfiles. El servidor verifica ese permiso en cada solicitud y la acción solo se muestra a quienes lo tienen. Usa las mismas reglas de trazabilidad, límites e idempotencia que las demás devoluciones.</li>
+  <li>Si ya existe factura de consumo, la devolución queda enlazada a ella y requiere la compensación fiscal definida en H22 antes de restaurar saldo disponible. Sin esa compensación confirmada, el caso queda en revisión y no se habilita una segunda factura del mismo valor neto.</li>
+</ul>
+
+<h3 id="deshabilitar">Usuarios y billeteras: se deshabilitan, no se eliminan</h3>
+<p>El CMS no borra usuarios, billeteras ni movimientos. Una cuenta que se da de baja queda deshabilitada y conserva todo su historial.</p>
+<div class="scroll"><table>
+  <tr><th>Hoy</th><th>Con el plan</th></tr>
+  <tr><td>El panel permite eliminar usuarios, clientes, billeteras y movimientos, uno por uno o en lote.</td><td>Para usuarios, clientes y billeteras, las acciones se reemplazan por "Deshabilitar" y "Habilitar". Los movimientos financieros confirmados permanecen inmutables: no se borran, deshabilitan ni excluyen de la conciliación; se corrigen con otro movimiento compensatorio enlazado al original.</td></tr>
+  <tr><td>"Eliminar mi cuenta" en la app borra el usuario, su billetera y sus movimientos.</td><td>Deshabilita la cuenta; a los 30 días borra los datos personales. La billetera y los movimientos se conservan.</td></tr>
+  <tr><td>La app borra las recargas pendientes que el cliente cancela.</td><td>Quedan marcadas como canceladas.</td></tr>
+  <tr><td>La base borra en cascada la billetera y los movimientos al borrar un usuario.</td><td>La base rechaza el borrado mientras existan billetera o movimientos.</td></tr>
+</table></div>
+<p>Una cuenta deshabilitada no puede iniciar sesión ni cargar: se cierran sus sesiones de la app y sus tarjetas quedan bloqueadas en Steve. El saldo se conserva en la billetera.</p>
+
+<h3>"Eliminar mi cuenta" desde la app</h3>
+<p>Apple y Google exigen que la app permita eliminar la cuenta, y no aceptan que solo se deshabilite. Sí permiten conservar los registros que la ley obliga a guardar, si se le informa al cliente.</p>
+<div class="scroll"><table>
+  <tr><th>Dato</th><th>Qué pasa</th></tr>
+  <tr><td>Billetera, saldo, movimientos y cargas</td><td>Se conservan.</td></tr>
+  <tr><td>Facturas y sus datos fiscales (NIT/CI, razón social)</td><td>Se conservan.</td></tr>
+  <tr><td>Correo, teléfono, contraseña, acceso con Apple o Google, vehículos y token de notificaciones</td><td>Se borran al terminar el plazo de gracia.</td></tr>
+</table></div>
+<ul>
+  <li><b>Plazo de gracia de 30 días:</b> la cuenta queda deshabilitada. Si el cliente vuelve a iniciar sesión, se reactiva como estaba.</li>
+  <li><b>Después del plazo:</b> una tarea diaria borra los datos personales. La billetera queda asociada al NIT/CI.</li>
+  <li><b>Si el cliente vuelve más adelante:</b> soporte verifica su identidad por un canal independiente y documenta la recuperación (H28). NIT/CI, UID o última recarga no bastan por sí solos. Si el registro creó otra billetera, se adopta la histórica retirando la nueva solo si nunca tuvo actividad, o se hace una transferencia interna trazable. La operación es atómica y no borra movimientos ni duplica saldo.</li>
+  <li><b>Mensaje en la app:</b> "Tu cuenta fue cerrada. Conservamos tus registros de facturación y tu saldo, como exige la normativa tributaria." La política de privacidad debe decir lo mismo.</li>
+</ul>
+<p>Deshabilitar una cuenta desde el panel no borra nada y es reversible.</p>
+
+<h3 id="recargo-tiempo">Recargo por tiempo configurable</h3>
+<p>El panel permite configurar en cada tarifa los minutos gratuitos, el precio por minuto en la moneda de la tarifa y el tipo de redondeo. Los minutos gratuitos son un entero mayor o igual a cero y el precio por minuto es mayor o igual a cero; el modo se elige de una lista cerrada:</p>
+<ul>
+  <li><b>Minutos completos:</b> se cobran solo los minutos completos que excedan el período gratuito.</li>
+  <li><b>Minuto iniciado:</b> cualquier fracción de minuto que exceda el período gratuito se cobra como un minuto completo.</li>
+  <li><b>Proporcional a los segundos:</b> se cobra el tiempo excedente dividido entre 60, sin redondear previamente los minutos.</li>
+</ul>
+<p>Primero se resta el período gratuito a la duración real de la sesión, sin permitir un excedente negativo; después se aplica el modo elegido y el precio por minuto. En los tres modos, el importe final del recargo se redondea a dos decimales. Se conserva el control de habilitación del recargo: si está deshabilitado, no se cobra.</p>
+<p><b>Ejemplo de validación:</b> con 30 minutos gratuitos, 2 Bs/minuto y una sesión de 31 minutos y 20 segundos, el recargo es 2,00 Bs por minutos completos, 4,00 Bs por minuto iniciado o 2,67 Bs proporcional a los segundos. Hasta los 30 minutos exactos, el recargo es cero en los tres modos. Estos valores ilustran el cálculo; no fijan los valores iniciales de las tarifas.</p>
+<p>La configuración se guarda en la versión o copia de tarifa de la sesión al iniciarla. Cambiar cualquiera de estos parámetros crea una nueva versión para sesiones nuevas y no modifica las ya iniciadas. El cobro, el detalle de factura y la estimación de la app comparten estas reglas; durante la carga, la app identifica el recargo como estimado hasta el cierre.</p>
+
+<h3>Flotas</h3>
+<p>El modelo cubre las dos formas sin lógica especial de cobro:</p>
+<ul>
+  <li><b>La empresa paga:</b> una billetera de la empresa con varias tarjetas. Faltaría un límite de gasto por tarjeta y un reporte por tarjeta.</li>
+  <li><b>Cada conductor paga:</b> cada uno con su billetera personal. Ya funciona así.</li>
+</ul>
+
+<h2 id="factura">Factura del consumo con crédito fiscal</h2>
+<ul>
+  <li>Una factura por carga, solo si se cobró algo del saldo con crédito fiscal.</li>
+  <li>Cada concepto se prorratea con la misma proporción: lo cobrado de ese saldo sobre el total de la carga.</li>
+  <li>Energía: una línea por bloque horario, con los kWh prorrateados y la tarifa del bloque.</li>
+  <li>Cargo por conexión (con su descuento) y recargo por tiempo: cada uno en su línea.</li>
+  <li>Sin NIT/CI se factura a S/N.</li>
+  <li>Si Libélula falla, la factura queda en una cola de reintentos.</li>
+</ul>
+<p><b>Ejemplo:</b> carga de 50 Bs, de los cuales 30 Bs salen del saldo con crédito fiscal (60 %).</p>
+<div class="scroll"><table>
+  <tr><th>Línea</th><th>En la carga</th><th>En la factura (60 %)</th></tr>
+  <tr><td>Energía, bloque 1</td><td>12,00 kWh × 1,50 = 18,00</td><td>7,20 kWh × 1,50 = 10,80</td></tr>
+  <tr><td>Energía, bloque 2</td><td>8,00 kWh × 2,75 = 22,00</td><td>4,80 kWh × 2,75 = 13,20</td></tr>
+  <tr><td>Cargo por conexión</td><td>10,00 − descuento 5,00</td><td>6,00 − descuento 3,00</td></tr>
+  <tr><td>Recargo por tiempo</td><td>5,00</td><td>3,00</td></tr>
+  <tr><td><b>Total</b></td><td><b>50,00</b></td><td><b>30,00</b></td></tr>
+</table></div>
+
+<h3>kWh por bloque horario</h3>
+<p>Hoy los kWh de cada bloque se estiman repartiendo el total según el tiempo. Los tres cargadores actuales envían la lectura del medidor cada 5 segundos, así que se puede medir el consumo real de cada bloque. Un modelo nuevo puede enviarlas con otra frecuencia o no enviarlas: se valida por modelo antes de habilitarlo.</p>
+<div class="scroll"><table>
+  <tr><th>Comparación en 1.397 cargas (14 días)</th><th class="num">Valor</th></tr>
+  <tr><td>Energía facturada con el método actual</td><td class="num">77.079,61 Bs</td></tr>
+  <tr><td>Energía facturada con lecturas reales</td><td class="num">77.050,95 Bs</td></tr>
+  <tr><td>Diferencia neta</td><td class="num">+28,65 Bs (0,04 %)</td></tr>
+  <tr><td>Cargas que cruzan más de un bloque</td><td class="num">132 (9 %)</td></tr>
+  <tr><td>Diferencia por carga en esas 132</td><td class="num">entre −8,75 y +8,19 Bs</td></tr>
+</table></div>
+<p>El total casi no cambia, pero cada factura mostrará los kWh que realmente se consumieron en cada bloque. Si a una carga le faltan lecturas, se usa el reparto temporal corregido: precios y reglas de la versión guardada, cobertura de todo el intervalo y conservación de la energía total (H4 y H9). El desglose identifica que el reparto es estimado. Antes de habilitar este respaldo, verificar una sesión de varios días y otra que cruce medianoche, sin perder ni duplicar kWh.</p>
+
+<h2 id="etapas">Etapas</h2>
+
+<p>Las tarjetas de trabajo siguientes están en orden de ejecución. Se pueden preparar cambios en paralelo, pero su habilitación respeta las dependencias y los criterios de salida.</p>
+<div class="card stage"><div class="n">0</div><div>
+  <h3>Contención de seguridad</h3>
+  <ul>
+    <li>R01/H13: retirar la acreditación directa de <code>/wallet/topup</code> de la API de clientes; una solicitud sin pago verificado nunca crea saldo disponible.</li>
+    <li>R03–R07: impedir escalada de roles, autorizar la API SAP por función, retirar scripts públicos, eliminar el restablecimiento remoto a claves predeterminadas e inventariar y rotar los secretos expuestos. Retirarlos del código no sustituye su rotación.</li>
+    <li>R08–R10: validar audiencia y emisor de Google, limitar intentos de PIN/login/recuperación e invalidar accesos anteriores al restablecer credenciales.</li>
+    <li>R11/R12 y H3: comprobar permisos de infraestructura y titularidad de la sesión al parar; usar columnas y estados válidos. Una petición aceptada no prueba el fin físico ni autoriza marcar la carga como completada.</li>
+    <li><code>/cards/lookup</code>: autenticación, código exacto y límite de peticiones, sin datos ajenos; proteger también <code>/reports</code>. R29: codificar de forma segura los datos del retorno de pago.</li>
+    <li>R27: priorizar las dependencias vulnerables alcanzables y validar las actualizaciones con auditorías y pruebas. H14: no habilitar activación genérica por UID.</li>
+  </ul>
+  <p><b>Salida:</b> pruebas de rechazo para clientes y operadores sin permisos, sin abonos gratuitos ni escalada de privilegios. Los preparativos de A pueden avanzar en paralelo; la exposición de estos caminos queda contenida primero.</p>
+</div></div>
+
+<div class="card stage"><div class="n">A</div><div>
+  <h3>Correcciones inmediatas</h3>
+  <ul>
+    <li>H4, antes de editar horarios: guardar y usar precios y reglas al inicio, versionar las modificaciones y proteger las sesiones en curso. Las sesiones antiguas sin respaldo suficiente se reportan para revisión; no se les asigna automáticamente la tarifa corregida.</li>
+    <li>Con esa protección verificada, calcular cada bloque como intervalo semiabierto, que termina exactamente donde empieza el siguiente, para eliminar el segundo sin precio que deja la tarifa vigente (<a href="#tarifas">detalle</a>). Las tarifas siguientes se publican como versiones nuevas; las sesiones ya iniciadas conservan sus reglas.</li>
+    <li>Validar en el formulario de tarifas que no haya huecos ni superposiciones.</li>
+    <li>Corregir la búsqueda del bloque vigente para los bloques que terminan a medianoche.</li>
+    <li>H10: asignar la tarifa por ubicación, con excepción por estación, con las columnas mínimas compatibles que la etapa 1 completa con sus restricciones. Eliminar los respaldos a otra tarifa vigente y a <code>Tariff::first()</code>; la sesión guarda la versión y la moneda resueltas, sin <code>USD</code> por defecto. Sin tarifa aplicable, la app no inicia la carga.</li>
+    <li>R13/R14 y H26: el sincronizador conserva la habilitación administrativa de estaciones; comprobar la fuente SteVe seleccionada. Preparar outbox de estados RFID, reintentos y alertas de divergencia.</li>
+    <li>H11 y H12, antes de agregar ubicaciones o estaciones: una estación nueva queda deshabilitada hasta tener ubicación, tarifa y sucursal de Apolo; las sesiones de estaciones o conectores desconocidos quedan en revisión, sin asignarse a la estación 1.</li>
+    <li>H1, antes de recuperar cierres: agregar al sistema actual los campos mínimos que separan el fin físico, el cierre financiero y la facturación; bloquear los registros afectados y confirmar ajuste, movimientos y marca de cierre en una sola transacción, con idempotencia por sesión y operación. La solicitud de factura queda recuperable y se reintenta por separado. Estos cambios compatibles se conservan al completar las etapas 1 y 2.</li>
+    <li>R02/R15/R16: separar estado de pago, débito y factura; un fallo fiscal no cambia un consumo cobrado a pago fallido. La resincronización no sobrescribe costos cerrados y los reintentos seleccionan obligaciones fiscales explícitas, no toda sesión sin <code>invoice_url</code>.</li>
+    <li>H6, habilitada en A sobre el modelo actual: solo después de verificar esas garantías con interrupciones y ejecuciones concurrentes, habilitar la recuperación paginada de todos los cierres pendientes, incluidos los omitidos tras caídas o errores. Mientras no exista <code>funding_wallet_id</code> (H18), el cierre recuperado se cobra al usuario, tarjeta y billetera registrados en la sesión y en sus débitos parciales, nunca al dueño actual de la tarjeta. Para eso, en A el monitor y el sincronizador dejan de sobrescribir <code>user_id</code> y <code>rfid_tag_id</code> de una sesión ya creada (hoy los vuelven a resolver en cada pasada). Si la tarjeta cambió de dueño o de billetera desde el inicio, o el pagador no es inequívoco, la sesión pasa a revisión sin cobrarse. Antes de reprocesar históricos, conciliar lo ya descontado; los casos ambiguos se reportan para revisión sin volver a cobrar automáticamente. Al activar <code>WalletLedger</code> en 2, la recuperación pasa a usar <code>funding_wallet_id</code> con las mismas claves de idempotencia.</li>
+    <li>Revisar uno a uno los casos de la <a href="#verificacion-produccion">verificación en producción</a> (cierres especiales, colisiones, sesión 27 y paradas con emisor distinto); no aplicar regularizaciones masivas.</li>
+    <li>H15–H17/H19: preparar snapshot inmutable, inbox durable, checkout idempotente y confirmación única de pago; separar acreditación de disponibilidad fiscal. La lectura de saldo no concilia pagos. Antes de activar conciliación automática, completar auditoría y unicidad de B/1 y verificar concurrencia, replays y fallos de proveedor.</li>
+    <li>La cancelación conserva el registro; un pago confirmado se procesa por la misma operación idempotente que webhook y conciliador, con validación de importe, moneda y beneficiario. Revisar cada 10–15 minutos lo reciente y paginar los pendientes antiguos y cancelados, sin límite excluyente de 48 horas.</li>
+    <li>Proponer la regularización individual de los 643 Bs documentados, comprobando de nuevo pago y ausencia de abono previo. Ejecutarla solo con aprobación específica y las garantías anteriores; los movimientos borrados conservan la clave económica original (ver <a href="#pagos-libelula">detalle</a>).</li>
+    <li>R17–R22: verificar CI/NIT, generador PDF, build del frontend, extensiones PHP, rutas del instalador y procesos de los manifiestos. La imagen candidata debe levantar web, scheduler, monitor, workers y broadcasting requeridos, sin duplicar consumidores.</li>
+    <li>H8: conservar el vehículo y sus datos en la sesión.</li>
+    <li>H2, antes de habilitar el recargo en cualquier tarifa: corregir el signo de la duración y configurar por tarifa los minutos gratuitos, el precio por minuto y el modo de cálculo del recargo (minutos completos, minuto iniciado o proporcional a los segundos). Validar los tres modos y conservar la configuración aplicada al inicio de cada sesión, según H4.</li>
+  </ul>
+  <p><b>Salida:</b> cierre concurrente y recuperación tras caída sin segundo débito, sin costo cerrado sobrescrito ni factura duplicada. La recuperación de cierres (H6) se habilita al cumplir esta salida, más una prueba de cambio de dueño de la tarjeta durante una carga que debe terminar en revisión y no en un cobro a otro pagador. La conciliación automática de Libélula permanece desactivada hasta cumplir también sus condiciones de datos y unicidad de B/1.</p>
+</div></div>
+
+<h3 id="pagos-libelula">Recargas pagadas en Libélula que no se acreditaron</h3>
+<p>Se cruzaron las 7.194 recargas de la app pagadas en Libélula entre junio y noviembre con sus movimientos en el CMS. En 8 casos el cliente pagó y no recibió el saldo:</p>
+<div class="scroll"><table>
+  <tr><th>Movimiento</th><th>Cliente</th><th class="num">Bs</th><th>Pagado</th><th>Situación en el CMS</th></tr>
+  <tr><td>4022</td><td>andresarroyo941@gmail.com</td><td class="num">73</td><td>02/08</td><td>Pendiente; borrado el 07/09</td></tr>
+  <tr><td>4786</td><td>vargasseas@gmail.com</td><td class="num">100</td><td>11/08</td><td>Pendiente</td></tr>
+  <tr><td>5712</td><td>luisalbachavez100@gmail.com</td><td class="num">5</td><td>18/08</td><td>Pendiente</td></tr>
+  <tr><td>7182</td><td>f.suarez@raizant.com.bo</td><td class="num">50</td><td>30/08</td><td>Pendiente</td></tr>
+  <tr><td>10258</td><td>valeriabasswerner@gmail.com</td><td class="num">50</td><td>23/09</td><td>Pendiente</td></tr>
+  <tr><td>16226</td><td>diegomenacho1010@gmail.com</td><td class="num">100</td><td>28/10</td><td>Pendiente</td></tr>
+  <tr><td>18188</td><td>apatronivargas@gmail.con</td><td class="num">250</td><td>07/11</td><td>Pendiente</td></tr>
+  <tr><td>18191</td><td>joseamoreno97@outlook.com</td><td class="num">15</td><td>07/11</td><td>Borrado</td></tr>
+  <tr><td colspan="2"><b>Total</b></td><td class="num"><b>643</b></td><td colspan="2"></td></tr>
+</table></div>
+<ul>
+  <li><b>Causa:</b> el CMS solo acredita cuando recibe el aviso de pago de Libélula o cuando el cliente vuelve de la pasarela. En estos casos Libélula registra que el aviso falló, y ninguna tarea revisa después los pendientes.</li>
+  <li><b>Pendientes borrados:</b> en dos casos el movimiento desapareció, probablemente porque el cliente canceló la recarga creyendo que el pago había fallado. Borrar un pendiente no consulta antes a Libélula.</li>
+  <li><b>Revisión periódica:</b> una tarea programada revisa cada 10–15 minutos las deudas recientes y recorre con paginación las antiguas no conciliadas, incluidas las canceladas y las solicitudes de resultado incierto por timeout. Las últimas 48 horas son una ventana de prioridad, no un límite de recuperación. Acredita los pagos confirmados por el mismo camino que el aviso y con el identificador original, de modo que un pago nunca se acredita dos veces.</li>
+  <li><b>Cancelación segura:</b> si Libélula dice que la deuda está pagada, se acredita; si no, se marca como cancelada en vez de borrarse (regla de <a href="#deshabilitar">no eliminar</a>).</li>
+  <li><b>Regularización propuesta:</b> verificar el estado actual de los 8 casos, descartar abonos por otra vía y aprobar cada ajuste antes de ejecutarlo. Los pendientes se procesan por el camino idempotente; los borrados se reconstruyen con la clave económica original, sin crear un segundo derecho de cobro ni repetir una factura.</li>
+</ul>
+<div class="note">
+  El usuario de joserrodri@gmail.com pagó 150 Bs con una deuda cuyo movimiento desapareció; dos horas después se le acreditaron 150 Bs en otro movimiento, cuya deuda Libélula marca como no pagada. Su saldo es correcto, pero el registro no coincide con Libélula y conviene corregirlo para que Apolo concilie bien.
+</div>
+
+<h3 id="tarifas">Por qué hay que corregir los bloques de tarifa</h3>
+<p>Hasta el 13 de noviembre, cada bloque terminaba en una hora exacta y el siguiente empezaba un minuto después. Ese minuto no pertenecía a ningún bloque, así que no tenía precio.</p>
+<div class="scroll"><table>
+  <tr><th>Bloque (Tarifa Noviembre 2026)</th><th>Hasta el 13/11</th><th>Desde el 13/11 15:02</th><th class="num">Bs por kWh</th><th>Tiempo sin precio hoy</th></tr>
+  <tr><td>Bloque 1</td><td>00:01 – 07:00</td><td>00:00:00 – 06:59:59</td><td class="num">1,64</td><td>06:59:59 – 07:00:00</td></tr>
+  <tr><td>Bloque 2</td><td>07:01 – 18:00</td><td>07:00:00 – 17:59:59</td><td class="num">1,86</td><td>17:59:59 – 18:00:00</td></tr>
+  <tr><td>Bloque 3</td><td>18:01 – 23:00</td><td>18:00:00 – 22:59:59</td><td class="num">2,72</td><td>22:59:59 – 23:00:00</td></tr>
+  <tr><td>Bloque 4</td><td>23:01 – 00:00</td><td>23:00:00 – 23:59:59</td><td class="num">1,86</td><td>23:59:59 – 00:00:00</td></tr>
+</table></div>
+<ul>
+  <li>El cobro reparte los kWh de la carga según el tiempo que cae dentro de cada bloque. Lo que cae fuera de todos los bloques no se asigna y no se cobra.</li>
+  <li>Con la configuración anterior fueron 108 kWh sin cobrar en 14 días, unos 200 Bs; alrededor de 430 Bs al mes. Las tarifas desde mayo tenían el mismo defecto.</li>
+  <li>El 13/11 la tarifa se editó directamente, sin la protección de H4: el hueco bajó a un segundo por cambio de bloque (4 segundos por día), pero no desaparece, porque el cálculo trata el fin de cada bloque como un instante y no como el inicio del siguiente. Las 6 sesiones que cruzaron esa edición están entre los candidatos de H4.</li>
+</ul>
+<p><b>Corrección:</b> tratar cada bloque como intervalo semiabierto, desde su inicio hasta el inicio del siguiente (07:00, 18:00, 23:00 y 24:00), en el cobro, en la búsqueda del bloque vigente y en la validación del formulario. Así no queda tiempo sin precio con ninguna forma de escribir los horarios.</p>
+<p>Antes de cambiar horarios desde el panel se implementa y verifica la protección de H4. El panel publica una nueva versión con su fecha de vigencia: las sesiones nuevas usan esa versión; las ya iniciadas conservan sus precios y reglas originales, y las ya cobradas no se recalculan. Para sesiones antiguas con una copia incompleta, reconstruir la versión solo si existe evidencia suficiente; los casos ambiguos pasan a revisión antes de reprocesarse. La validación del formulario evita huecos y superposiciones en las versiones siguientes.</p>
+<div class="note warn">
+  <b>Defecto relacionado, que se corrige en esta misma etapa.</b> La función que busca el bloque vigente en este momento (<code>Tariff::getCurrentPrices</code>) no reconoce un bloque que termina a medianoche. Con la configuración anterior, entre las 23:01 y las 00:00 devolvía el precio del bloque 1 (1,64) en lugar del bloque 4 (1,86); verificarlo también con los límites actuales. No afecta el cobro de la energía, que usa otro cálculo, pero sí el saldo mínimo que se exige al iniciar una carga a esa hora.
+</div>
+
+<div class="card stage"><div class="n">B</div><div>
+  <h3>Auditoría y backfill operativo compatible</h3>
+  <ul>
+    <li>Capturar copia recuperable de base, esquema, versiones y watermarks. Ejecutar primero <code>--dry-run</code>; inventariar billeteras y NIT de empresa duplicados, claves Libélula compartidas entre tablas, sesiones abiertas/no importadas y tarjetas sin pagador inequívoco.</li>
+    <li>Resolver y documentar duplicados sin borrar historia; durante backfill y creación de índices congelar los escritores afectados o usar un protocolo probado que impida nuevos duplicados. Un conflicto sin resolver bloquea la restricción correspondiente.</li>
+    <li>H21/H25: aprobar antes del backfill el subtipo provisional, su titularidad, la moneda y las reglas de reservas, deuda y pospago. Hasta decidir, no convertir USD a BOB ni habilitar pospago con el modelo nuevo.</li>
+    <li>Agregar primero las tablas y columnas mínimas compatibles para entradas, asignaciones, saldos fiscales, obligaciones y <code>funding_wallet_id</code>, sin reemplazar <code>balance</code> ni imponer índices sobre datos sucios. Elegir billetera provisional por tarjeta con <code>user_id</code> nulo y referencia única a la tarjeta; la etapa 1 completa y valida esas restricciones.</li>
+    <li>H18/H24: enlazar cada tarjeta habilitada con una billetera efectiva. Reconstruir entradas mixtas, consumos y remanentes por origen fiscal y moneda, sin clasificar todo el saldo corporativo como lote. No duplicar el pasivo al moverlo desde tarjeta a billetera.</li>
+    <li>H27: drenar o migrar sesiones en curso y las terminadas aún no importadas, fijando pagador, débitos parciales, referencia física y watermark. Un caso ambiguo conserva su camino compatible hasta resolverse; no puede pasar al ledger nuevo.</li>
+    <li>Conciliar por billetera, tarjeta, origen, tipo fiscal y moneda; separar disponible, pendiente de factura, reservas y deuda. Lectores y Apolo usan una sola fuente efectiva, sin sumar saldo antiguo y migrado.</li>
+  </ul>
+  <p><b>Salida:</b> 100 % de tarjetas que pasarán al nuevo circuito con pagador único y financiación trazable; igualdad del pasivo antes/después por moneda, excepciones inventariadas, ninguna duplicidad económica pendiente en el circuito que se activa y ensayo de reversión sin repetir débitos. B no habilita aún <code>WalletLedger</code>.</p>
+</div></div>
+
+<div class="card stage"><div class="n">1</div><div>
+  <h3>Esquema</h3>
+  <ul>
+    <li>Columnas nuevas en <code>wallets</code>, <code>rfid_tags</code>, <code>wallet_transactions</code> y <code>charging_sessions</code>; tabla <code>card_sales</code>.</li>
+    <li>Después de B, instalar unicidad de <code>wallets.user_id</code> para billeteras personales, permitiendo nulo solo en el subtipo provisional por tarjeta, con propietario y referencia de tarjeta únicos y comprobados por SQL. NIT obligatorio y único para empresas compradoras después de resolver duplicados.</li>
+    <li>H16: instalar la unicidad de la clave económica proveedor/comercio/identificador en un registro común a recargas y ventas. Un índice separado en cada tabla no impide reclamar dos veces el mismo pago.</li>
+    <li>Marca de cuenta deshabilitada en usuarios y billeteras. La base deja de borrar en cascada billeteras y movimientos.</li>
+    <li>Primero se agregan columnas y tablas compatibles. La conversión de <code>balance</code> a columna calculada se hace en un corte posterior, una vez que todos los escritores usan el nuevo servicio.</li>
+    <li>Definir el registro de procedencia y asignación del saldo, y completar el esquema de cierre financiero y facturación sobre los campos mínimos incorporados en A, conservando sus estados y claves de idempotencia.</li>
+    <li>H10: completar las restricciones de la relación tarifa–ubicación incorporada en A (y de su excepción por estación) y del estado de habilitación de estaciones; <code>stations.location_id</code> obligatorio para estaciones habilitadas.</li>
+  </ul>
+  <p><b>Salida:</b> migración ensayada en copia con los datos de B, restricciones verificadas en el motor de producción y compatibilidad de lectores/escritores anteriores. Solo entonces se habilitan los conciliadores de pagos preparados en A; la recuperación de cierres (H6) ya funciona desde A.</p>
+</div></div>
+
+<div class="card stage"><div class="n">2</div><div>
+  <h3>Servicio único de saldos (<code>WalletLedger</code>)</h3>
+  <ul>
+    <li>Abona y descuenta con bloqueo de fila y crea el movimiento en la misma operación. Consume primero el saldo sin crédito fiscal y después el con crédito fiscal; dentro de cada tipo usa FIFO por fecha de acreditación e id.</li>
+    <li>Todo el código que hoy cambia saldos pasa a usarlo.</li>
+    <li>H5: cada descuento y ajuste crea un movimiento inmutable; no se reescribe un consumo anterior cuando hay nuevas operaciones. Las correcciones generan movimientos compensatorios enlazados y conservan el original en la conciliación.</li>
+    <li>Conservar la procedencia del saldo al consumir, devolver o transferir. Mantener los acumulados por tipo fiscal y la trazabilidad por entrada. Las devoluciones restauran las asignaciones de los descuentos originales en orden inverso al descuento dentro de cada tipo fiscal (fecha e id descendentes), primero la parte con crédito fiscal. Respetan el importe todavía no devuelto por sesión, tipo fiscal y entrada, con idempotencia por operación.</li>
+    <li>H1: integrar en <code>WalletLedger</code> el cierre protegido de A, confirmando ajuste final, movimientos y marca de cierre en la misma transacción. Conservar las claves de idempotencia por sesión y operación para que el cambio de servicio no vuelva a cobrar sesiones cerradas.</li>
+    <li>Operación de <a href="#transferencias">transferencia</a> entre billeteras, con las dos billeteras bloqueadas en la misma operación. Para envíos desde la app, aplicar en el servidor el límite diario global configurado, acumulado por usuario. Verificar el límite exacto, el rechazo al superarlo, envíos simultáneos, reintentos y el cambio de día.</li>
+    <li>Activar por corte controlado solo después de B/1: cada carga usa su <code>funding_wallet_id</code> inmutable y la única fuente efectiva de saldo. La regla “sin billetera no carga” se enciende únicamente al verificar todas las tarjetas habilitadas.</li>
+    <li>H19/H25: aplicar disponibilidad fiscal, reservas y límite pospago en cada débito y transferencia. Un faltante de cierre queda como deuda/excepción trazable según la regla aprobada; nunca se oculta ni se cobra a otro pagador.</li>
+    <li>Deshabilitar usuarios y billeteras en lugar de eliminarlos, tanto en el panel como en "Eliminar mi cuenta" de la app. Las recargas pendientes canceladas conservan su registro y estado; los movimientos financieros confirmados se corrigen únicamente mediante movimientos compensatorios.</li>
+    <li>Tarea de anonimización según retención aprobada y recuperación de cuenta mediante H28: identidad independiente y adopción/fusión atómica, sin usar NIT/CI como prueba suficiente.</li>
+  </ul>
+  <p><b>Salida:</b> probar débitos y transferencias simultáneos, devoluciones parciales repetidas, cambio de propietario durante carga, caída tras commit y reintentos. Conciliar saldos y pasivo por moneda y tipo fiscal; ninguna operación se aplica dos veces.</p>
+</div></div>
+
+<div class="card stage"><div class="n">3</div><div>
+  <h3>kWh reales y factura del consumo</h3>
+  <ul>
+    <li>kWh por bloque calculados con las lecturas del medidor. Antes de usar esas lecturas en un modelo de cargador nuevo, verificar su frecuencia y unidades; si no las envía, se usa el respaldo estimado.</li>
+    <li>H4 y H9: usar la versión de tarifa guardada y repartir la energía en todo el intervalo, sin límite fijo de días. El respaldo cuando falten lecturas usa el reparto temporal corregido, conserva los kWh totales y señala que es estimado.</li>
+    <li>El mínimo de 1 kWh se refleja en las líneas de la factura.</li>
+    <li>Factura por carga del consumo con crédito fiscal, con cola de reintentos independiente del cierre del saldo.</li>
+    <li>H22/H23: cantidades decimales de extremo a extremo, regla documentada para residuos y suma exacta del total fiscal. La devolución posterior a factura exige compensación fiscal confirmada; mantenerla bloqueada hasta validar Libélula y Apolo.</li>
+    <li>H7: usar el mismo cálculo de precios para el cobro y la estimación de la app, y aceptar lecturas de potencia cero.</li>
+  </ul>
+</div></div>
+
+<div class="card stage"><div class="n">4</div><div>
+  <h3>Venta de tarjetas y pagos en el panel</h3>
+  <ul>
+    <li>Venta individual y por lote, a empresa o a persona, con monto preasignado.</li>
+    <li>Medios de pago como lista cerrada, con comprobante obligatorio según el medio, y acción "Registrar pago".</li>
+    <li>Recargas con selector de saldo. Ya no se crean usuarios temporales <code>@evce.temp</code>.</li>
+    <li>Acción "Transferir saldo" en billeteras y clientes particulares, con permiso propio y motivo obligatorio; no aparece en cuentas de empresa.</li>
+    <li>Configuración global en el panel del monto máximo diario que cada usuario puede transferir desde la app, con valor inicial de <b>200 Bs</b>, editable por un operador autorizado y común para todos los usuarios.</li>
+    <li>Correo de aviso de transferencia a las dos partes, con quién la hizo, enviado en cola con reintentos. Hoy el CMS solo envía por correo el PIN de recuperación de contraseña; hay que confirmar que el servidor de correo de producción esté configurado.</li>
+    <li>Acción "Devolver" para corregir cobros de cargas mediante abono a la billetera, con motivo obligatorio y auditoría. Crear un permiso específico de devolución manual asignable a usuarios o perfiles, y comprobarlo en el servidor. Verificar acceso con permiso directo y por perfil, rechazo sin permiso y ausencia de doble abono al reintentar.</li>
+    <li>H17/H29: validar pagos manuales mediante transición atómica y comprobante único cuando corresponda; conciliar obligación local, pago externo y liquidación bancaria. Reversos y diferencias van a revisión, sin borrar ni volver a debitar automáticamente.</li>
+    <li>R23/R30/R31: respetar fecha programada y zona horaria de notificaciones, crear su tabla faltante y verificar reintentos sin envíos duplicados.</li>
+  </ul>
+</div></div>
+
+<div class="card stage"><div class="n">5</div><div>
+  <h3>Activación desde la app</h3>
+  <ul>
+    <li><code>POST /wallet/cards/activate</code>: venta elegible pagada o crédito autorizado, secreto aleatorio distinto del UID guardado como hash, reautenticación, mensajes genéricos y límites por tarjeta, usuario, IP y dispositivo.</li>
+    <li>Redimir una venta nueva una sola vez y al saldo correspondiente; no habilitar saldo no fiscal sin factura confirmada. La adopción histórica mueve el remanente provisional existente, sin nuevo abono, y solo por soporte autorizado cuando corresponda.</li>
+    <li>H18/H26: bloquear reasignaciones con sesiones activas o conservar su pagador original; outbox CMS–SteVe con estado deseado/aplicado, read-back, reintentos y alerta. Un fallo de SteVe no repite la redención ni deja una tarjeta presentada como bloqueada sin advertir divergencia.</li>
+    <li>En la app móvil: pantalla "Vincular tarjeta" y los dos saldos.</li>
+    <li><code>POST /wallet/transfers</code> y pantalla "Transferir saldo", con confirmación, límite de intentos y límite de monto diario por usuario tomado de la configuración global. La app muestra el límite y el cupo diario restante; el servidor aplica la validación. Envía el mismo correo de aviso que el panel.</li>
+  </ul>
+</div></div>
+
+<div class="card stage"><div class="n">6</div><div>
+  <h3>Regularización histórica y preparación del corte final</h3>
+  <ul>
+    <li>Comando con modo de prueba (<code>--dry-run</code>) que genera un reporte antes de cambiar nada.</li>
+    <li>Reglas en <a href="#migracion">Migración de los datos actuales</a>.</li>
+    <li>Completar las excepciones históricas que no bloquearon el circuito operativo de B. No posponer hasta aquí el enlace tarjeta–billetera ni la procedencia necesaria para el ledger. Compensaciones económicas solo con evidencia y aprobación por caso.</li>
+    <li>Ensayar la convivencia y el corte del código anterior, incluidos los procesos en segundo plano y Apolo. Conciliar por billetera, tipo de saldo y moneda antes y después, y preparar la reversión.</li>
+  </ul>
+</div></div>
+
+<div class="card stage"><div class="n">7</div><div>
+  <h3>Lectura de saldos, reportes y limpieza</h3>
+  <ul>
+    <li>La app recibe el total y los dos saldos.</li>
+    <li>H5 y H7: verificar la conciliación cronológica de movimientos, la agrupación visual por carga y la coherencia entre costo mostrado y cobrado.</li>
+    <li>Reportes y conciliación para todos los clientes, incluidas las empresas.</li>
+    <li>R24–R26/R30: separar monedas, unificar la definición de ingreso y no sumar otra vez las devoluciones. Escribir instantes en UTC y aplicar fechas locales explícitas al filtrar, incluyendo el cambio de día.</li>
+    <li>H12: Apolo reporta las cargas de ubicaciones sin sucursal asignada como excepción en lugar de contabilizarlas en <code>SCCEN</code>.</li>
+    <li>Convertir <code>balance</code> en columna calculada solo tras inventariar y retirar todos sus escritores directos, incluidos jobs y scripts; ensayar el corte y la reversión sin restaurar una copia anterior que pierda operaciones posteriores.</li>
+    <li>Eliminar <code>skip_wallet_update</code> cuando sus operaciones históricas estén representadas y todos los lectores adaptados.</li>
+    <li>Eliminar <code>rfid_tags.balance</code> solo cuando Apolo haya dejado de leerla.</li>
+  </ul>
+</div></div>
+
+<h2 id="apolo">Apolo y los asientos contables</h2>
+<p>SAP no consulta al CMS. Apolo copia 17 tablas de <code>stevedb</code> a su propia base y calcula los asientos de cada día.</p>
+<p>Antes de cada habilitación, CMS y Apolo deben acordar el contrato de datos y conciliar una muestra de punta a punta: venta/recarga, consumo mixto, transferencia, devolución y compensación fiscal. La compatibilidad de lectura de saldos es requisito de B/2; la adaptación de documentos fiscales es requisito de 3/4, y la retirada de columnas espera a 7.</p>
+<div class="scroll"><table>
+  <tr><th>Asiento</th><th>De dónde sale</th></tr>
+  <tr><td>Venta (ingreso diferido, IVA e IT)</td><td>Facturas de Libélula</td></tr>
+  <tr><td>Recaudación</td><td>Pagos de Libélula</td></tr>
+  <tr><td>Comisión Libélula</td><td>Lo recaudado por Libélula</td></tr>
+  <tr><td>Ingreso por energía</td><td>El costo total de cada carga (<code>charging_sessions.total_cost</code>)</td></tr>
+</table></div>
+<p>La activación de una tarjeta no es una factura ni un consumo, así que no genera asiento: Apolo solo tiene que ignorar ese tipo de movimiento.</p>
+
+<h3>Lo que el plan le cambia a Apolo</h3>
+<div class="scroll"><table>
+  <tr><th>Cambio en el CMS</th><th>Efecto en Apolo</th></tr>
+  <tr><td>Se elimina <code>rfid_tags.balance</code>.</td><td>Apolo la copia y la usa en sus reportes de saldo y en su revisión de billeteras. Si se borra antes de adaptarlo, su sincronización falla.</td></tr>
+  <tr><td>Dos saldos, <code>card_sales</code> y columnas nuevas.</td><td>No los ve hasta que se agreguen a su catálogo de columnas.</td></tr>
+  <tr><td>La empresa compradora pasa a <code>card_sales</code>.</td><td>Copia esa tabla y toma de ahí la empresa de cada venta. Detalle abajo.</td></tr>
+  <tr><td>Factura al consumir, por una parte de la carga.</td><td>Ese día genera la Venta por lo facturado y el Ingreso por energía por la carga completa. Por validar con contabilidad.</td></tr>
+  <tr><td>Pagos en efectivo, transferencia y POS.</td><td>La Recaudación sale de los pagos de Libélula. Por revisar cómo registra un cobro que no pasa por Libélula.</td></tr>
+  <tr><td>Transferencias de saldo entre usuarios.</td><td>No son ingreso ni cobro. Como solo se permiten entre particulares, el saldo queda en el mismo cliente de SAP (<code>CLIENTES_APP</code>) y no deberían generar asientos. La excepción es un particular que factura con el NIT de una empresa: sus recargas van en SAP a esa empresa, así que una transferencia desde o hacia él mueve saldo entre esa empresa y <code>CLIENTES_APP</code>. Por confirmar con contabilidad si eso necesita registro.</td></tr>
+  <tr><td>Dos saldos por billetera.</td><td>Su reparación de billeteras (<code>reparar_billetera</code>) debe adaptarse, o los saldos dejarán de coincidir con el historial.</td></tr>
+  <tr><td>Ubicaciones y estaciones nuevas (H12).</td><td>Cada ubicación nueva debe asignarse a una sucursal en <code>AccountingBranchLocation</code> antes de habilitarse; hoy, sin asignación, su ingreso por energía va sin aviso a <code>SCCEN</code>.</td></tr>
+</table></div>
+
+<h3>Cómo identifica Apolo a la empresa compradora</h3>
+<p>Hoy Apolo deduce la empresa de cada factura probando cinco pistas en orden: la empresa del usuario del movimiento, la de la tarjeta, la del usuario de la carga, la de un usuario con el mismo correo o NIT/CI, y la empresa cuyo NIT coincide con el de la factura. Una venta de lote ya no tiene usuario ni billetera, así que casi todas dejan de aplicar.</p>
+<ul>
+  <li>Apolo agrega una pista nueva al principio: si el identificador de la factura coincide con una venta de tarjetas (<code>card_sales.libelula_identifier</code>), la empresa es la compradora de esa venta.</li>
+  <li>Deja de usar la empresa de la tarjeta para las cargas posteriores a la migración. Las demás pistas quedan como respaldo para los datos anteriores.</li>
+  <li>Envía a SAP como clientes las empresas que tengan al menos una venta de tarjetas.</li>
+</ul>
+<div class="scroll"><table>
+  <tr><th>Operación</th><th>Cliente en SAP</th></tr>
+  <tr><td>Venta de un lote a una concesionaria</td><td>La concesionaria, por su NIT</td></tr>
+  <tr><td>Venta de una tarjeta a un particular</td><td><code>CLIENTES_APP</code></td></tr>
+  <tr><td>Consumo del monto de una tarjeta regalada</td><td>Sin factura ni asiento de venta: ya se facturó a la concesionaria. En los reportes se atribuye a la concesionaria.</td></tr>
+  <tr><td>Recarga propia del cliente final y su consumo facturado, aunque use la tarjeta regalada</td><td><code>CLIENTES_APP</code></td></tr>
+  <tr><td>Recarga o consumo facturado de un particular que factura con el NIT de una empresa</td><td>La empresa dueña de ese NIT, como hoy</td></tr>
+  <tr><td>Recarga de la cuenta de una flota que paga la empresa</td><td>La empresa de esa cuenta</td></tr>
+</table></div>
+<p>El ingreso por energía no cambia: Apolo lo agrupa por fecha y sucursal, sin cliente.</p>
+
+<h3>Cómo se coordina</h3>
+<ul>
+  <li>Una línea de trabajo en Apolo, en paralelo: actualizar su catálogo y sus consultas antes de cada etapa del CMS que cambie el esquema.</li>
+  <li>Apolo conserva su copia para los asientos, porque guarda el historial y los datos tal como estaban el día de cada asiento. Las pantallas operativas pueden leer <code>stevedb</code> directamente.</li>
+  <li>Propuesta: que el CMS publique vistas con nombres y columnas fijos para Apolo. Así el CMS puede cambiar sus tablas internas sin romperlo.</li>
+</ul>
+
+<h2 id="migracion">Migración de los datos actuales</h2>
+<div class="scroll"><table>
+  <tr><th>Caso</th><th>Qué pasa</th></tr>
+  <tr><td>Tarjeta de un cliente particular</td><td>En B se enlaza con su billetera y se traslada el remanente conciliado, conservando orígenes y pagador de sesiones en curso. No se obliga a una activación nueva ni se vuelve a abonar.</td></tr>
+  <tr><td>Tarjeta corporativa en uso</td><td>En B recibe billetera provisional propia sin usuario sintético. Cada remanente conserva su origen fiscal: lote ya facturado, recargas posteriores, descuentos y cortesías. Su adopción por un particular requiere soporte autorizado, identidad verificada y traslado único del pasivo existente.</td></tr>
+  <tr><td>Los 10 lotes ya vendidos a empresas</td><td>Se crea un registro en <code>card_sales</code> por cada lote, con su empresa compradora y su factura.</td></tr>
+  <tr><td>Tarjeta sin usuario o con usuario temporal</td><td>Billetera provisional con referencia única a tarjeta; comprobar custodia, financiación y sesiones activas antes de moverla al nuevo circuito. Si no existe evidencia suficiente, mantener compatibilidad y revisión explícita.</td></tr>
+  <tr><td>Recargas de tarjeta por Libélula que nunca se acreditaron</td><td>Se concilian por clave económica, importe, moneda y ausencia de abono previo. Las compensaciones necesarias se proponen por caso y requieren aprobación; no se acreditan por el mero hecho de migrar.</td></tr>
+  <tr><td>Saldos actuales de billeteras</td><td>Reconstruir el remanente de cada entrada y su consumo: sin crédito fiscal si ya se facturó o es cortesía; con crédito fiscal si está pendiente de facturación. Conservar origen y descuentos; los casos sin respaldo suficiente pasan a revisión manual.</td></tr>
+  <tr><td>Billeteras duplicadas o datos inconsistentes</td><td>Se inventarían y resuelven en B antes de restricciones únicas y habilitación del circuito afectado. No borrar historia ni sumar automáticamente saldos duplicados.</td></tr>
+</table></div>
+
+<p>La clasificación fiscal de los lotes no sustituye la reconstrucción de sus saldos: conciliar por separado el monto nominal vendido, el descuento, el importe facturado y el remanente disponible.</p>
+
+<h3>Tarjetas corporativas hoy</h3>
+<div class="scroll"><table>
+  <tr><th>Empresa</th><th class="num">Tarjetas</th><th class="num">Cargado (Bs)</th><th class="num">Facturado (Bs)</th></tr>
+  <tr><td>IMCRUZ</td><td class="num">30</td><td class="num">90.000</td><td class="num">60.000</td></tr>
+  <tr><td>HANSA</td><td class="num">20</td><td class="num">60.000</td><td class="num">40.000</td></tr>
+  <tr><td>SACI</td><td class="num">20</td><td class="num">60.000</td><td class="num">40.000</td></tr>
+  <tr><td>TAIYO MOTORS</td><td class="num">46</td><td class="num">108.000</td><td class="num">77.000</td></tr>
+  <tr><td>RODARIA</td><td class="num">40</td><td class="num">24.000</td><td class="num">20.000</td></tr>
+  <tr><td>GARENZA</td><td class="num">14</td><td class="num">4.200</td><td class="num">4.200</td></tr>
+  <tr><td><b>Total</b></td><td class="num"><b>170</b></td><td class="num"><b>346.200</b></td><td class="num"><b>241.200</b></td></tr>
+</table></div>
+<ul>
+  <li>El remanente demostrable del lote facturado migra como saldo sin crédito fiscal. Esto no clasifica las recargas posteriores ni convierte el monto nominal histórico en saldo disponible actual.</li>
+  <li>La diferencia de 105.000 Bs es el descuento con el que se vendieron los lotes.</li>
+  <li>Electropoint tiene además 9 tarjetas (1.271,71 Bs) a nombre de tres personas.</li>
+</ul>
+<div class="note warn">
+  Los 241.200 Bs de lotes vendidos a crédito figuran como pendientes de pago en el CMS. Contabilidad debe confirmar si ya se cobraron.
+</div>
+
+<h2 id="pendientes">Pendientes de decidir</h2>
+<div class="scroll"><table>
+  <tr><th>Tema</th><th>Quién</th><th>Se necesita en la etapa</th></tr>
+  <tr><td>Confirmar estado actual y autorizar cada regularización de los 643 Bs documentados, responsable y aviso a los clientes.</td><td>Julio / Soporte</td><td>A, después de garantías de B/1</td></tr>
+  <tr><td>Decidir caso por caso la regularización de los cierres especiales, las 40 excepciones de enlace y la sesión 27, según la <a href="#verificacion-produccion">verificación en producción</a>.</td><td>Equipo del CMS / Contabilidad</td><td>A</td></tr>
+  <tr><td>Ubicaciones de otras empresas (<code>locations.company_id</code>): quién factura la energía, cómo se reparte el ingreso y cómo se registra en Apolo.</td><td>Comercial / Contabilidad / Apolo</td><td>A, antes de habilitar la ubicación</td></tr>
+  <tr><td>Elegir BOB único o soporte multimoneda y reglas de reservas, deuda de cierre y pospago; no mezclar USD histórico con BOB.</td><td>Julio / Contabilidad / CMS</td><td>B, antes del backfill y de 2</td></tr>
+  <tr><td>Aprobar el esquema provisional por tarjeta sin usuario sintético, custodia y protocolo para sesiones abiertas y no importadas.</td><td>CMS / Operaciones</td><td>B</td></tr>
+  <tr><td>Reglas para reconstruir remanentes con consumos parciales, cortesías y descuentos; tratamiento de casos sin evidencia suficiente.</td><td>Contabilidad / equipo del CMS</td><td>B para el circuito operativo; 6 para excepciones históricas</td></tr>
+  <tr><td>Qué registros hay que conservar de una cuenta cerrada y por cuánto tiempo; confirmar el plazo de gracia de 30 días.</td><td>Contabilidad</td><td>2</td></tr>
+  <tr><td>Qué pasa con el saldo de una cuenta deshabilitada.</td><td>Julio / Contabilidad</td><td>2</td></tr>
+  <tr><td>Actualizar la política de privacidad y el texto de "Eliminar mi cuenta" en la app.</td><td>Julio / equipo de la app</td><td>2 y 5</td></tr>
+  <tr><td>Verificación independiente de identidad y umbral de doble aprobación para recuperar billeteras históricas.</td><td>Soporte / Julio</td><td>2 y 4</td></tr>
+  <tr><td>Confirmar que las transferencias entre particulares no generan asientos en SAP, incluido el caso de un particular que factura con el NIT de una empresa.</td><td>Contabilidad</td><td>2 y 4</td></tr>
+  <tr><td>Tipo y número de documento para facturar a S/N en Libélula/SIAT.</td><td>Contabilidad / Libélula</td><td>3</td></tr>
+  <tr><td>Validar el prorrateo de la factura por consumo.</td><td>Contabilidad</td><td>3</td></tr>
+  <tr><td>Validar los asientos de Apolo cuando la factura se emite al consumir.</td><td>Contabilidad / Apolo</td><td>3</td></tr>
+  <tr><td>Precisiones admitidas por Libélula y regla determinista de residuos, impuestos y total de líneas.</td><td>Contabilidad / CMS / Libélula</td><td>3</td></tr>
+  <tr><td>Definir documento compensatorio, permisos y tratamiento en Libélula y Apolo para devoluciones de consumos facturados.</td><td>Contabilidad / Libélula / Apolo</td><td>3, antes de habilitar devoluciones de 4</td></tr>
+  <tr><td>Cómo registra Apolo los cobros en efectivo, transferencia y POS.</td><td>Apolo</td><td>4</td></tr>
+  <tr><td>Si los lotes vendidos a crédito ya se cobraron.</td><td>Contabilidad</td><td>4 y 6</td></tr>
+  <tr><td>Flota: ¿paga la empresa o pagan sus conductores?</td><td>Comercial</td><td>4</td></tr>
+  <tr><td>Pantallas nuevas en la app móvil.</td><td>Equipo de la app</td><td>5</td></tr>
+  <tr><td>Fecha y procedimiento del corte para convertir <code>balance</code> en columna calculada, con compatibilidad de procesos y reversión.</td><td>Equipo del CMS / Apolo</td><td>6 y 7</td></tr>
+</table></div>
+
+<h3 id="aceptacion">Evidencia requerida para habilitar cada cambio</h3>
+<p>Registrar versión del código y esquema, conjunto de datos usado, resultados de pruebas, conciliación antes/después, excepciones, responsable y procedimiento de reversión. Los ensayos se ejecutan primero en copia aislada; la verificación en producción distingue datos leídos de cambios expresamente autorizados.</p>
+<div class="scroll"><table>
+  <tr><th>Habilitación</th><th>Condición verificable</th></tr>
+  <tr><td>0 / A</td><td>Accesos indebidos rechazados; cierre y reintentos sin segundo débito ni factura duplicada; recuperación de más de 20 cierres tras una caída, una sola vez cada uno y con el pagador registrado en la sesión, y cambio de dueño durante la carga enviado a revisión; sincronización sin reactivar estaciones. Build e imagen reproducibles con procesos requeridos.</td></tr>
+  <tr><td>B / 1 → 2</td><td>Backfill conciliado por moneda y tipo fiscal; pagador fijo para sesiones; claves económicas únicas; una fuente efectiva por tarjeta y ningún pendiente fiscal presentado como disponible. Simular concurrencia, caídas y reversión.</td></tr>
+  <tr><td>3</td><td>Prorrateo y decimales aceptados por el proveedor; suma exacta de líneas, impuestos y total; una obligación por consumo fiscal y ninguna por saldo ya facturado. Ensayar compensación fiscal con Apolo antes de desbloquearla.</td></tr>
+  <tr><td>4 / 5</td><td>Permisos directos y por perfil, pago manual concurrente y comprobantes; activación con secreto, redención única y cambio de dueño sin cambiar pagador de carga. SteVe caído y posterior recuperación sin duplicar saldo.</td></tr>
+  <tr><td>6 / 7</td><td>Excepciones económicas aprobadas individualmente, reportes y Apolo conciliados, restauración ensayada y ningún escritor/lector dependiente de columnas retiradas. Corte de columna calculada sin perder operaciones posteriores.</td></tr>
+</table></div>
+
+<footer>
+  Cifras históricas tomadas de la base de producción en consultas de solo lectura, el 12 y 13 de noviembre de 2026.
+  Hallazgos H1–H9 añadidos el 15 de noviembre de 2026 a partir del código local y pruebas aisladas, y verificados ese mismo día en producción con consultas de solo lectura. H10–H12 añadidos el mismo día a partir del código desplegado y de Apolo, sin medición en producción.
+  R01–R31 y condiciones H13–H29 incorporados el 15 de noviembre; secuencia, backfill operativo y criterios de habilitación completados en esta revisión. Las cifras son evidencia histórica, no una nueva consulta de estado actual.
+  Este documento es un plan y no acredita implementación ni despliegue.
+</footer>
+
+</main>
+</body>
+</html>
