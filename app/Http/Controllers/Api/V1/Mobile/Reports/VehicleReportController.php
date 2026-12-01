@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\Mobile\Reports\Traits\HasReportFilters;
 use App\Models\ChargingSession;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Services\VehicleBrandNormalizer;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -26,10 +27,20 @@ class VehicleReportController extends Controller
             $vehicleBrand = $request->query('vehicleBrand');
             $clientId = $request->query('clientId');
 
+            $matchingRawBrands = null;
+            if ($vehicleBrand) {
+                $allRawVehicleBrands = Vehicle::whereNotNull('brand')->distinct()->pluck('brand');
+                $matchingRawBrands = VehicleBrandNormalizer::matchingRawVariants($vehicleBrand, $allRawVehicleBrands);
+            }
+
             // Apply filters to vehicles query
             $vehicleQuery = Vehicle::query();
             if ($vehicleBrand) {
-                $vehicleQuery->where('brand', 'LIKE', '%' . $vehicleBrand . '%');
+                if (!empty($matchingRawBrands)) {
+                    $vehicleQuery->whereIn('brand', $matchingRawBrands);
+                } else {
+                    $vehicleQuery->where('brand', 'LIKE', '%' . $vehicleBrand . '%');
+                }
             }
         if ($clientId) {
             $vehicleQuery->where('user_id', $clientId);
@@ -38,8 +49,12 @@ class VehicleReportController extends Controller
         // Apply filters to users query
         $clientQuery = User::query();
         if ($vehicleBrand) {
-            $clientQuery->whereHas('vehicles', function ($q) use ($vehicleBrand) {
-                $q->where('brand', 'LIKE', '%' . $vehicleBrand . '%');
+            $clientQuery->whereHas('vehicles', function ($q) use ($vehicleBrand, $matchingRawBrands) {
+                if (!empty($matchingRawBrands)) {
+                    $q->whereIn('brand', $matchingRawBrands);
+                } else {
+                    $q->where('brand', 'LIKE', '%' . $vehicleBrand . '%');
+                }
             });
         }
         if ($clientId) {
@@ -51,28 +66,52 @@ class VehicleReportController extends Controller
         $avgVehiclesPerClient = $totalClients > 0 ? round($totalVehicles / $totalClients, 2) : 0;
 
         $topBrandsQuery = Vehicle::selectRaw('brand, COUNT(*) as count')
-            ->groupBy('brand')
-            ->orderByDesc('count')
-            ->limit(10);
+            ->groupBy('brand');
         if ($vehicleBrand) {
-            $topBrandsQuery->where('brand', 'LIKE', '%' . $vehicleBrand . '%');
+            if (!empty($matchingRawBrands)) {
+                $topBrandsQuery->whereIn('brand', $matchingRawBrands);
+            } else {
+                $topBrandsQuery->where('brand', 'LIKE', '%' . $vehicleBrand . '%');
+            }
         }
         if ($clientId) {
             $topBrandsQuery->where('user_id', $clientId);
         }
-        $topBrands = $topBrandsQuery->get();
+        $brandCounts = [];
+        foreach ($topBrandsQuery->get() as $row) {
+            $canonical = VehicleBrandNormalizer::normalize($row->brand);
+            $brandCounts[$canonical] = ($brandCounts[$canonical] ?? 0) + (int) $row->count;
+        }
+        arsort($brandCounts);
+        $topBrands = collect(array_slice($brandCounts, 0, 10, true))
+            ->map(fn ($count, $brand) => ['brand' => $brand, 'count' => $count])
+            ->values();
 
-        $topModelsQuery = Vehicle::selectRaw('CONCAT(brand, " ", model) as full_model, COUNT(*) as count')
-            ->groupBy('full_model')
-            ->orderByDesc('count')
-            ->limit(10);
+        $topModelsQuery = Vehicle::selectRaw('brand, model, COUNT(*) as count')
+            ->groupBy('brand', 'model');
         if ($vehicleBrand) {
-            $topModelsQuery->where('brand', 'LIKE', '%' . $vehicleBrand . '%');
+            if (!empty($matchingRawBrands)) {
+                $topModelsQuery->whereIn('brand', $matchingRawBrands);
+            } else {
+                $topModelsQuery->where('brand', 'LIKE', '%' . $vehicleBrand . '%');
+            }
         }
         if ($clientId) {
             $topModelsQuery->where('user_id', $clientId);
         }
-        $topModels = $topModelsQuery->get();
+        $modelCounts = [];
+        foreach ($topModelsQuery->get() as $row) {
+            $canonicalBrand = VehicleBrandNormalizer::normalize($row->brand);
+            $modelText = trim((string) ($row->model ?? ''));
+            $fullModel = $canonicalBrand === 'Desconocida' && $modelText === ''
+                ? 'Modelo No Especificado'
+                : trim($canonicalBrand . ' ' . $modelText);
+            $modelCounts[$fullModel] = ($modelCounts[$fullModel] ?? 0) + (int) $row->count;
+        }
+        arsort($modelCounts);
+        $topModels = collect(array_slice($modelCounts, 0, 10, true))
+            ->map(fn ($count, $fullModel) => ['full_model' => $fullModel, 'count' => $count])
+            ->values();
 
         $usersWithVehicles = (clone $vehicleQuery)->whereNotNull('user_id')->distinct()->pluck('user_id')->toArray();
 
@@ -97,7 +136,11 @@ class VehicleReportController extends Controller
         $platesPerUser = DB::table('vehicles')
             ->whereNotNull('user_id');
         if ($vehicleBrand) {
-            $platesPerUser->where('brand', 'LIKE', '%' . $vehicleBrand . '%');
+            if (!empty($matchingRawBrands)) {
+                $platesPerUser->whereIn('brand', $matchingRawBrands);
+            } else {
+                $platesPerUser->where('brand', 'LIKE', '%' . $vehicleBrand . '%');
+            }
         }
         if ($clientId) {
             $platesPerUser->where('user_id', $clientId);
@@ -125,7 +168,11 @@ class VehicleReportController extends Controller
             ->whereNotNull('vehicles.user_id')
             ->leftJoin('users', 'vehicles.user_id', '=', 'users.id');
         if ($vehicleBrand) {
-            $topClientsByPlatesQuery->where('vehicles.brand', 'LIKE', '%' . $vehicleBrand . '%');
+            if (!empty($matchingRawBrands)) {
+                $topClientsByPlatesQuery->whereIn('vehicles.brand', $matchingRawBrands);
+            } else {
+                $topClientsByPlatesQuery->where('vehicles.brand', 'LIKE', '%' . $vehicleBrand . '%');
+            }
         }
         if ($clientId) {
             $topClientsByPlatesQuery->where('vehicles.user_id', $clientId);
@@ -193,17 +240,17 @@ class VehicleReportController extends Controller
                     $batteryRanges['> 90 kWh']++;
                 }
 
-                $brand = !empty($v->brand) ? trim($v->brand) : 'Desconocido';
+                $brand = VehicleBrandNormalizer::normalize($v->brand);
                 if (!isset($brandBatteries[$brand])) {
                     $brandBatteries[$brand] = ['total' => 0, 'count' => 0];
                 }
                 $brandBatteries[$brand]['total'] += $numericVal;
                 $brandBatteries[$brand]['count']++;
 
-                $model = trim(($v->brand ?? '') . ' ' . ($v->model ?? ''));
-                if (empty(trim($model))) {
-                    $model = 'Modelo No Especificado';
-                }
+                $modelPart = trim((string) ($v->model ?? ''));
+                $model = $brand === 'Desconocida' && $modelPart === ''
+                    ? 'Modelo No Especificado'
+                    : trim($brand . ' ' . $modelPart);
                 if (!isset($modelBatteries[$model])) {
                     $modelBatteries[$model] = ['total' => 0, 'count' => 0];
                 }
@@ -337,7 +384,7 @@ class VehicleReportController extends Controller
             }
 
             $plate = $plate !== '' ? strtoupper(preg_replace('/[^a-zA-Z0-9]/', '', $plate)) : 'S/P';
-            $brand = $brand !== '' ? trim($brand) : 'Desconocida';
+            $brand = VehicleBrandNormalizer::normalize($brand);
             $model = $model !== '' ? trim($model) : '';
 
             $fullModel = trim($brand . ' ' . $model);
@@ -522,6 +569,7 @@ class VehicleReportController extends Controller
             ];
         }
         usort($durationByBrand, fn($a, $b) => $b['sessions_count'] <=> $a['sessions_count']);
+        $durationByBrandAll = $durationByBrand;
         $durationByBrand = array_slice($durationByBrand, 0, 10);
 
         // Duración promedio por modelo (Top 10)
@@ -659,6 +707,7 @@ class VehicleReportController extends Controller
                 'distribution_by_duration' => $durationDistribution,
             ],
             'duration_by_brand' => $durationByBrand,
+            'duration_by_brand_all' => $durationByBrandAll,
             'duration_by_model' => $durationByModel,
             'days_distribution' => $daysDistribution,
             'hourly_distribution' => $hourlyDistribution,

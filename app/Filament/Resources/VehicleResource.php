@@ -76,6 +76,11 @@ class VehicleResource extends Resource
                     ->label('Marca')
                     ->searchable()
                     ->sortable(),
+                Tables\Columns\TextColumn::make('normalized_brand')
+                    ->label('Marca Agrupada')
+                    ->badge()
+                    ->color('info')
+                    ->getStateUsing(fn (Vehicle $record): string => \App\Services\VehicleBrandNormalizer::normalize($record->brand)),
                 Tables\Columns\TextColumn::make('model')
                     ->label('Modelo')
                     ->searchable()

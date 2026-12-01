@@ -99,7 +99,11 @@ class RfidDealershipsReportController extends Controller
                 // Get vehicle brand(s) of user
                 $brands = 'N/A';
                 if ($tag->user && $tag->user->vehicles) {
-                    $brands = $tag->user->vehicles->pluck('brand')->unique()->implode(', ');
+                    $brands = $tag->user->vehicles
+                        ->pluck('brand')
+                        ->map(fn ($b) => \App\Services\VehicleBrandNormalizer::normalize($b))
+                        ->unique()
+                        ->implode(', ');
                 }
                 if (empty($brands)) {
                     $brands = 'N/A';

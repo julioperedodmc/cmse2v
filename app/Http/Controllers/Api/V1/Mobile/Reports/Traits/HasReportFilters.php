@@ -6,9 +6,12 @@ use App\Models\Company;
 use App\Models\Connector;
 use App\Models\Station;
 use App\Models\Vehicle;
+use App\Models\VehicleBrand;
+use App\Services\VehicleBrandNormalizer;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 trait HasReportFilters
 {
@@ -20,7 +23,19 @@ trait HasReportFilters
         $data = \Illuminate\Support\Facades\Cache::remember('report_filter_options', now()->addMinutes(30), function () {
             $stations = Station::select('id', 'name')->get();
             $connectorTypes = Connector::distinct()->pluck('type')->filter()->values()->toArray();
-            $vehicleBrands = Vehicle::distinct()->pluck('brand')->filter()->values()->toArray();
+            $rawBrands = Vehicle::distinct()->pluck('brand')->filter();
+            $normalizedBrands = $rawBrands->map(fn ($b) => VehicleBrandNormalizer::normalize($b));
+            if (Schema::hasTable('vehicle_brands')) {
+                $normalizedBrands = $normalizedBrands->merge(
+                    VehicleBrand::where('is_active', true)->pluck('name')
+                );
+            }
+            $vehicleBrands = $normalizedBrands
+                ->filter(fn ($b) => $b !== '' && $b !== 'Desconocida')
+                ->unique()
+                ->sort()
+                ->values()
+                ->toArray();
             $companies = Company::select('id', 'name')->get();
 
             return [
@@ -75,11 +90,29 @@ trait HasReportFilters
         }
 
         if ($vehicleBrand) {
-            $query->where(function ($w) use ($vehicleBrand) {
-                $w->where('charging_sessions.vehicle_brand', 'LIKE', '%' . $vehicleBrand . '%')
-                    ->orWhereHas('user.vehicles', function ($q) use ($vehicleBrand) {
+            $rawVehicleMatches = VehicleBrandNormalizer::matchingRawVariants(
+                $vehicleBrand,
+                Vehicle::whereNotNull('brand')->distinct()->pluck('brand')
+            );
+            $rawSessionMatches = VehicleBrandNormalizer::matchingRawVariants(
+                $vehicleBrand,
+                DB::table('charging_sessions')->whereNotNull('vehicle_brand')->distinct()->pluck('vehicle_brand')
+            );
+
+            $query->where(function ($w) use ($vehicleBrand, $rawVehicleMatches, $rawSessionMatches) {
+                if (!empty($rawSessionMatches)) {
+                    $w->whereIn('charging_sessions.vehicle_brand', $rawSessionMatches);
+                } else {
+                    $w->where('charging_sessions.vehicle_brand', 'LIKE', '%' . $vehicleBrand . '%');
+                }
+
+                $w->orWhereHas('user.vehicles', function ($q) use ($vehicleBrand, $rawVehicleMatches) {
+                    if (!empty($rawVehicleMatches)) {
+                        $q->whereIn('brand', $rawVehicleMatches);
+                    } else {
                         $q->where('brand', 'LIKE', '%' . $vehicleBrand . '%');
-                    });
+                    }
+                });
             });
         }
 
