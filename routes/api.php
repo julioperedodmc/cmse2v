@@ -43,8 +43,12 @@ Route::prefix('v1/mobile')->group(function () {
     Route::post('/config/seen', [App\Http\Controllers\Api\V1\Mobile\SystemController::class, 'trackSeen']);
     Route::get('/cards/lookup', [App\Http\Controllers\Api\V1\Mobile\RfidTagController::class, 'lookup']);
 
-    // Executive & Operational Reports API Suite
-    Route::prefix('reports')->group(function () {
+    // Executive & Operational Reports API Suite (consumed by Portal.Web with a Bearer token)
+    Route::prefix('reports')->middleware([
+        \App\Http\Middleware\QueryTokenAuth::class,
+        'auth:sanctum',
+        \App\Http\Middleware\EnsureCanViewReports::class,
+    ])->group(function () {
         Route::get('/filter-options', [ExecutiveSummaryReportController::class, 'getFilterOptions']);
         Route::get('/dashboard-summary', [DashboardReportController::class, 'getSummary']);
         Route::get('/executive-summary', [ExecutiveSummaryReportController::class, 'getExecutiveSummary']);
@@ -78,7 +82,6 @@ Route::prefix('v1/mobile')->group(function () {
             Route::get('/', [WalletController::class, 'balance']);
             Route::get('/transactions', [WalletController::class, 'history']);
             Route::get('/transactions/{transaction}/invoice', [WalletController::class, 'downloadInvoice']);
-            Route::post('/topup', [WalletController::class, 'topup']);
             Route::post('/libelula/checkout', [WalletController::class, 'libelulaCheckout']);
             Route::get('/libelula/status/{transactionId}', [WalletController::class, 'libelulaStatus']);
             Route::delete('/libelula/pending/{transactionId}', [WalletController::class, 'deletePending']);
