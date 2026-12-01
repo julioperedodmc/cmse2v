@@ -1,0 +1,44 @@
+[
+  {
+    "file": "app/Services/BillingService.php",
+    "deployed_sha256": "48f5d600df05a2dead667c3f206ee24e242e43635a42d28b5e8ffb478f7b544c",
+    "local_sha256": "363e39bfb81104fd145d588a12558d1da8dd1b0eaa90c3de908cf3a9eff2b602",
+    "matches_local": false
+  },
+  {
+    "file": "app/Console/Commands/MonitorActiveTransactions.php",
+    "deployed_sha256": "9e74b3587fe106007e20f43c9f7bfa59224d7474ba9c4b76d4d9c7ead4c23741",
+    "local_sha256": "45097594cb1237c4ec57696212422b804e8e7bee11f762158e8343de1955dd92",
+    "matches_local": false
+  },
+  {
+    "file": "app/Console/Commands/SyncSteveSessions.php",
+    "deployed_sha256": "b5e76b8f9fc0b597ce7fc930a9c22db509567c1b35c32477f331612c930b85b6",
+    "local_sha256": "b5e76b8f9fc0b597ce7fc930a9c22db509567c1b35c32477f331612c930b85b6",
+    "matches_local": true
+  },
+  {
+    "file": "app/Services/SteveDataSource.php",
+    "deployed_sha256": "5130e7459db2c2af332b09af6e9571255c4ec36c1fafc25aaf5336c1185249f0",
+    "local_sha256": "5130e7459db2c2af332b09af6e9571255c4ec36c1fafc25aaf5336c1185249f0",
+    "matches_local": true
+  },
+  {
+    "file": "app/Http/Controllers/Api/V1/Mobile/ChargingSessionController.php",
+    "deployed_sha256": "5b083ba708ec051609944e10b0f08d1f4cfe8b69e63e243131710544251988e0",
+    "local_sha256": "5b083ba708ec051609944e10b0f08d1f4cfe8b69e63e243131710544251988e0",
+    "matches_local": true
+  },
+  {
+    "file": "app/Models/ChargingSession.php",
+    "deployed_sha256": "18a574d579c468f8bb5dd3d93daf28ecfb25037f13a313f13f5c8220773f05c4",
+    "local_sha256": "947d2eb007cae8234ee0cbbf48cb20769cf726f965073076bc7bfa4f7f8ac578",
+    "matches_local": false
+  },
+  {
+    "file": "app/Models/Tariff.php",
+    "deployed_sha256": "349c064980f66e2c9c28b45b8af3400a84d388e1e4e1412400061e465a8de2b2",
+    "local_sha256": "dec1bade1982716bb2fe3b57d8e3edcfb0b37d9912bacd606ecdfc282c8afa14",
+    "matches_local": false
+  }
+]

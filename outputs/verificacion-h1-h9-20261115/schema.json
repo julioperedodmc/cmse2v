@@ -1,0 +1,1703 @@
+{
+    "server": [
+        {
+            "db": "stevedb",
+            "version": "8.0.46",
+            "captured_utc": "2026-11-15 22:55:32",
+            "db_timezone": "SYSTEM"
+        }
+    ],
+    "app_timezone": "UTC",
+    "schema": [
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "PRI"
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "transaction_id",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "UNI"
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "station_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "connector_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "user_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "rfid_tag_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "tariff_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "session_fee",
+            "COLUMN_TYPE": "decimal(10,2)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "time_fee",
+            "COLUMN_TYPE": "decimal(10,2)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "energy_cost",
+            "COLUMN_TYPE": "decimal(10,4)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "applied_tariff_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "applied_tariff_snapshot",
+            "COLUMN_TYPE": "json",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "financial_locked_at",
+            "COLUMN_TYPE": "datetime",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "rate_kwh",
+            "COLUMN_TYPE": "decimal(10,4)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "start_time",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "stop_time",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "meter_start",
+            "COLUMN_TYPE": "int",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "meter_stop",
+            "COLUMN_TYPE": "int",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "current_soc",
+            "COLUMN_TYPE": "int",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "soc_notification_sent_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "start_soc",
+            "COLUMN_TYPE": "int",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "stop_soc",
+            "COLUMN_TYPE": "int",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "total_energy_kwh",
+            "COLUMN_TYPE": "decimal(10,4)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "total_cost",
+            "COLUMN_TYPE": "decimal(10,4)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "discount_amount",
+            "COLUMN_TYPE": "decimal(12,2)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "debited_amount",
+            "COLUMN_TYPE": "decimal(12,4)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "utility_cost",
+            "COLUMN_TYPE": "decimal(10,4)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "margin",
+            "COLUMN_TYPE": "decimal(10,4)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "currency",
+            "COLUMN_TYPE": "varchar(3)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "item_code",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "item_description",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "status",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "invoice_url",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "external_payment_id",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "stop_reason",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "created_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "updated_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "sap_synced_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "product_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "vehicle_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "vehicle_brand",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "vehicle_model",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "charging_sessions",
+            "COLUMN_NAME": "vehicle_plate",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "connector_meter_value",
+            "COLUMN_NAME": "connector_pk",
+            "COLUMN_TYPE": "int unsigned",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "connector_meter_value",
+            "COLUMN_NAME": "transaction_pk",
+            "COLUMN_TYPE": "int unsigned",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "connector_meter_value",
+            "COLUMN_NAME": "value_timestamp",
+            "COLUMN_TYPE": "timestamp(6)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "connector_meter_value",
+            "COLUMN_NAME": "value",
+            "COLUMN_TYPE": "text",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "connector_meter_value",
+            "COLUMN_NAME": "reading_context",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "connector_meter_value",
+            "COLUMN_NAME": "format",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "connector_meter_value",
+            "COLUMN_NAME": "measurand",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "connector_meter_value",
+            "COLUMN_NAME": "location",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "connector_meter_value",
+            "COLUMN_NAME": "unit",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "connector_meter_value",
+            "COLUMN_NAME": "phase",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "rfid_tags",
+            "COLUMN_NAME": "id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "PRI"
+        },
+        {
+            "TABLE_NAME": "rfid_tags",
+            "COLUMN_NAME": "tag_code",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "UNI"
+        },
+        {
+            "TABLE_NAME": "rfid_tags",
+            "COLUMN_NAME": "is_virtual",
+            "COLUMN_TYPE": "tinyint(1)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "rfid_tags",
+            "COLUMN_NAME": "user_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "rfid_tags",
+            "COLUMN_NAME": "company_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "rfid_tags",
+            "COLUMN_NAME": "name",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "rfid_tags",
+            "COLUMN_NAME": "balance",
+            "COLUMN_TYPE": "decimal(12,4)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "rfid_tags",
+            "COLUMN_NAME": "currency",
+            "COLUMN_TYPE": "varchar(3)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "rfid_tags",
+            "COLUMN_NAME": "is_active",
+            "COLUMN_TYPE": "tinyint(1)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "rfid_tags",
+            "COLUMN_NAME": "expires_at",
+            "COLUMN_TYPE": "date",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "rfid_tags",
+            "COLUMN_NAME": "created_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "rfid_tags",
+            "COLUMN_NAME": "updated_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "rfid_tags",
+            "COLUMN_NAME": "product_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "PRI"
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "platform_name",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "logo_path",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "disclaimer_text",
+            "COLUMN_TYPE": "text",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "is_disclaimer_visible",
+            "COLUMN_TYPE": "tinyint(1)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "primary_color",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "secondary_color",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "button_color",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "text_color",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "font_family",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "libelula_app_key",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "libelula_api_url",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "created_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "updated_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "invoicing_policy",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "nit_requirement_policy",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "steve_manager_url",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "steve_manager_user",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "steve_manager_pass",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "libelula_canal_caja",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "libelula_canal_caja_sucursal",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "libelula_canal_caja_usuario",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "libelula_product_code",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "billing_grace_period",
+            "COLUMN_TYPE": "int",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "waive_parking_fee_for_cards",
+            "COLUMN_TYPE": "tinyint(1)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "waive_parking_fee_for_dealerships",
+            "COLUMN_TYPE": "tinyint(1)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "libelula_invoicing_app_key",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "invoice_on_bulk_creation",
+            "COLUMN_TYPE": "tinyint(1)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "libelula_sector_code",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "product_recharge_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "product_energy_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "product_connection_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "product_penalty_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "restrict_charging_without_vehicle",
+            "COLUMN_TYPE": "tinyint(1)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "mail_host",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "mail_port",
+            "COLUMN_TYPE": "int",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "mail_encryption",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "mail_username",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "mail_password",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "mail_from_address",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "system_settings",
+            "COLUMN_NAME": "mail_from_name",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "PRI"
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "name",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "currency",
+            "COLUMN_TYPE": "varchar(3)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "cost_price_kwh",
+            "COLUMN_TYPE": "decimal(10,4)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "price_session",
+            "COLUMN_TYPE": "decimal(10,4)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "is_parking_fee_enabled",
+            "COLUMN_TYPE": "tinyint(1)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "apply_fee_to_cards",
+            "COLUMN_TYPE": "tinyint(1)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "apply_fee_to_dealership_cards",
+            "COLUMN_TYPE": "tinyint(1)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "apply_fee_to_app",
+            "COLUMN_TYPE": "tinyint(1)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "free_minutes",
+            "COLUMN_TYPE": "int",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "valid_from",
+            "COLUMN_TYPE": "datetime",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "valid_until",
+            "COLUMN_TYPE": "datetime",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "created_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "updated_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "b1_start",
+            "COLUMN_TYPE": "time",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "b1_end",
+            "COLUMN_TYPE": "time",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "b1_price_kwh",
+            "COLUMN_TYPE": "decimal(10,4)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "b1_cost_kwh",
+            "COLUMN_TYPE": "decimal(10,4)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "b1_price_min",
+            "COLUMN_TYPE": "decimal(10,4)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "is_time_fee_enabled",
+            "COLUMN_TYPE": "tinyint(1)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "discount_fixed_amount",
+            "COLUMN_TYPE": "decimal(5,2)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "apply_discount_to_cards",
+            "COLUMN_TYPE": "tinyint(1)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "apply_discount_to_dealership_cards",
+            "COLUMN_TYPE": "tinyint(1)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "apply_discount_to_app",
+            "COLUMN_TYPE": "tinyint(1)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "target_soc",
+            "COLUMN_TYPE": "int",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "soc_reached_message",
+            "COLUMN_TYPE": "text",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "b2_start",
+            "COLUMN_TYPE": "time",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "b2_end",
+            "COLUMN_TYPE": "time",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "b2_price_kwh",
+            "COLUMN_TYPE": "decimal(10,4)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "b2_cost_kwh",
+            "COLUMN_TYPE": "decimal(10,4)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "b2_price_min",
+            "COLUMN_TYPE": "decimal(10,4)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "b3_start",
+            "COLUMN_TYPE": "time",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "b3_end",
+            "COLUMN_TYPE": "time",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "b3_price_kwh",
+            "COLUMN_TYPE": "decimal(10,4)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "b3_cost_kwh",
+            "COLUMN_TYPE": "decimal(10,4)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "b3_price_min",
+            "COLUMN_TYPE": "decimal(10,4)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "b4_start",
+            "COLUMN_TYPE": "time",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "b4_end",
+            "COLUMN_TYPE": "time",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "b4_price_kwh",
+            "COLUMN_TYPE": "decimal(10,4)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "b4_cost_kwh",
+            "COLUMN_TYPE": "decimal(10,4)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "b4_price_min",
+            "COLUMN_TYPE": "decimal(10,4)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "energy_product_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "connection_product_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "tariffs",
+            "COLUMN_NAME": "time_product_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "transaction",
+            "COLUMN_NAME": "transaction_pk",
+            "COLUMN_TYPE": "int unsigned",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "transaction",
+            "COLUMN_NAME": "connector_pk",
+            "COLUMN_TYPE": "int unsigned",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "transaction",
+            "COLUMN_NAME": "id_tag",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "transaction",
+            "COLUMN_NAME": "start_event_timestamp",
+            "COLUMN_TYPE": "timestamp(6)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "transaction",
+            "COLUMN_NAME": "start_timestamp",
+            "COLUMN_TYPE": "timestamp(6)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "transaction",
+            "COLUMN_NAME": "start_value",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "transaction",
+            "COLUMN_NAME": "stop_event_actor",
+            "COLUMN_TYPE": "enum('station','manual')",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "transaction",
+            "COLUMN_NAME": "stop_event_timestamp",
+            "COLUMN_TYPE": "timestamp(6)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "transaction",
+            "COLUMN_NAME": "stop_timestamp",
+            "COLUMN_TYPE": "timestamp(6)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "transaction",
+            "COLUMN_NAME": "stop_value",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "transaction",
+            "COLUMN_NAME": "stop_reason",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "transaction_start",
+            "COLUMN_NAME": "transaction_pk",
+            "COLUMN_TYPE": "int unsigned",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "PRI"
+        },
+        {
+            "TABLE_NAME": "transaction_start",
+            "COLUMN_NAME": "event_timestamp",
+            "COLUMN_TYPE": "timestamp(6)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "transaction_start",
+            "COLUMN_NAME": "connector_pk",
+            "COLUMN_TYPE": "int unsigned",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "transaction_start",
+            "COLUMN_NAME": "id_tag",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "transaction_start",
+            "COLUMN_NAME": "start_timestamp",
+            "COLUMN_TYPE": "timestamp(6)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "transaction_start",
+            "COLUMN_NAME": "start_value",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "transaction_stop",
+            "COLUMN_NAME": "transaction_pk",
+            "COLUMN_TYPE": "int unsigned",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "PRI"
+        },
+        {
+            "TABLE_NAME": "transaction_stop",
+            "COLUMN_NAME": "event_timestamp",
+            "COLUMN_TYPE": "timestamp(6)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "PRI"
+        },
+        {
+            "TABLE_NAME": "transaction_stop",
+            "COLUMN_NAME": "event_actor",
+            "COLUMN_TYPE": "enum('station','manual')",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "transaction_stop",
+            "COLUMN_NAME": "stop_timestamp",
+            "COLUMN_TYPE": "timestamp(6)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "transaction_stop",
+            "COLUMN_NAME": "stop_value",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "transaction_stop",
+            "COLUMN_NAME": "stop_reason",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "PRI"
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "sap_client_code",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "name",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "email",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "UNI"
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "apple_sub",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "UNI"
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "email_verified_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "password",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "fcm_token",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "remember_token",
+            "COLUMN_TYPE": "varchar(100)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "created_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "updated_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "company_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "phone",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "address",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "city",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "billing_document",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "billing_doc_type",
+            "COLUMN_TYPE": "varchar(10)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "billing_complement",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "billing_razon_social",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "is_admin",
+            "COLUMN_TYPE": "tinyint(1)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "is_active",
+            "COLUMN_TYPE": "tinyint(1)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "users",
+            "COLUMN_NAME": "sap_synced_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "vehicles",
+            "COLUMN_NAME": "id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "PRI"
+        },
+        {
+            "TABLE_NAME": "vehicles",
+            "COLUMN_NAME": "user_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "vehicles",
+            "COLUMN_NAME": "brand",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "vehicles",
+            "COLUMN_NAME": "model",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "vehicles",
+            "COLUMN_NAME": "plate",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "vehicles",
+            "COLUMN_NAME": "vin",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "vehicles",
+            "COLUMN_NAME": "battery_capacity",
+            "COLUMN_TYPE": "decimal(8,2)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "vehicles",
+            "COLUMN_NAME": "created_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "vehicles",
+            "COLUMN_NAME": "updated_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "PRI"
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "user_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "wallet_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "type",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "amount",
+            "COLUMN_TYPE": "decimal(12,4)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "balance_after",
+            "COLUMN_TYPE": "decimal(12,4)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "currency",
+            "COLUMN_TYPE": "varchar(8)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "status",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "reference",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "reference_id",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "external_payment_id",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "payment_evidence_path",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "invoice_number",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "invoice_url",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "bank_receipt_number",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "pos_correlative",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "payment_method",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "payment_url",
+            "COLUMN_TYPE": "text",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "description",
+            "COLUMN_TYPE": "varchar(255)",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "metadata",
+            "COLUMN_TYPE": "json",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "created_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "updated_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallet_transactions",
+            "COLUMN_NAME": "sap_synced_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallets",
+            "COLUMN_NAME": "id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "PRI"
+        },
+        {
+            "TABLE_NAME": "wallets",
+            "COLUMN_NAME": "user_id",
+            "COLUMN_TYPE": "bigint unsigned",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": "MUL"
+        },
+        {
+            "TABLE_NAME": "wallets",
+            "COLUMN_NAME": "balance",
+            "COLUMN_TYPE": "decimal(12,4)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallets",
+            "COLUMN_NAME": "currency",
+            "COLUMN_TYPE": "varchar(3)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallets",
+            "COLUMN_NAME": "is_postpaid",
+            "COLUMN_TYPE": "tinyint(1)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallets",
+            "COLUMN_NAME": "credit_limit",
+            "COLUMN_TYPE": "decimal(12,4)",
+            "IS_NULLABLE": "NO",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallets",
+            "COLUMN_NAME": "created_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        },
+        {
+            "TABLE_NAME": "wallets",
+            "COLUMN_NAME": "updated_at",
+            "COLUMN_TYPE": "timestamp",
+            "IS_NULLABLE": "YES",
+            "COLUMN_KEY": ""
+        }
+    ],
+    "related_tables": [
+        {
+            "TABLE_NAME": "activity_log"
+        },
+        {
+            "TABLE_NAME": "charge_box_log_upload_event"
+        },
+        {
+            "TABLE_NAME": "charge_box_log_upload_job"
+        },
+        {
+            "TABLE_NAME": "libelula_api_logs"
+        },
+        {
+            "TABLE_NAME": "remote_audit_logs"
+        },
+        {
+            "TABLE_NAME": "transaction"
+        },
+        {
+            "TABLE_NAME": "transaction_start"
+        },
+        {
+            "TABLE_NAME": "transaction_stop"
+        },
+        {
+            "TABLE_NAME": "transaction_stop_failed"
+        },
+        {
+            "TABLE_NAME": "vehicles"
+        },
+        {
+            "TABLE_NAME": "wallet_transactions"
+        },
+        {
+            "TABLE_NAME": "wallet_transactions_bkp_fechas_202611"
+        }
+    ]
+}
