@@ -62,11 +62,11 @@
 <main>
 <header>
   <h1>Revisión técnica del plan de billeteras y tarjetas</h1>
-  <p class="sub">CMS E2V · sugerencias técnicas de la revisión integral del 15 de noviembre de 2026 · separadas del plan de negocio el 24 de noviembre · implementación pendiente</p>
+  <p class="sub">CMS E2V · sugerencias técnicas de la revisión integral del 15 de noviembre de 2026 · separadas del plan de negocio el 24 de noviembre · salida de PHP hacia TypeScript añadida el 30 de noviembre · implementación pendiente</p>
 </header>
 <div class="note">Este documento reúne los hallazgos H1–H29, la trazabilidad R01–R31, la verificación en producción, la etapa B y las condiciones técnicas que se añadieron al plan el 15 de noviembre. El plan de negocio (modelo, reglas, factura, etapas y pendientes del 13 de noviembre) queda en <code>outputs/plan-billeteras-tarjetas/plan.html</code>. La versión con todo junto se conserva en <code>plan-completo-20261115.html</code>.</div>
 <nav>
-  <a href="#secuencia">Secuencia</a><a href="#revision-adicional">H1–H12</a><a href="#verificacion-produccion">Verificación en producción</a><a href="#bloqueantes">H13–H29</a><a href="#trazabilidad">R01–R31</a><a href="#tareas">Tareas por etapa</a><a href="#precisiones">Precisiones de diseño</a><a href="#pendientes">Pendientes técnicos</a><a href="#aceptacion">Criterios de habilitación</a>
+  <a href="#secuencia">Secuencia</a><a href="#plataforma">Plataforma TypeScript</a><a href="#revision-adicional">H1–H12</a><a href="#verificacion-produccion">Verificación en producción</a><a href="#bloqueantes">H13–H29</a><a href="#trazabilidad">R01–R31</a><a href="#tareas">Tareas por etapa</a><a href="#precisiones">Precisiones de diseño</a><a href="#pendientes">Pendientes técnicos</a><a href="#aceptacion">Criterios de habilitación</a>
 </nav>
 <h2 id="secuencia">Secuencia obligatoria de despliegue</h2>
 <div class="note bad">
@@ -81,6 +81,67 @@
 B audita y agrega el esquema mínimo compatible para hacer el backfill antes de activar <code>WalletLedger</code>; la etapa 1 completa sus restricciones y la etapa 6 conserva
 la regularización histórica y el corte final. Ninguna etapa se habilita solo porque sus columnas existan: debe cumplir
 sus criterios de datos, seguridad, conciliación y compatibilidad.</p>
+<p><b>Actualización del 30 de noviembre:</b> con la salida de PHP, la secuencia pasa a ser
+<b>0 → A → T → B → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8</b>. La etapa T (plataforma TypeScript) puede empezar en paralelo con A, pero B no empieza hasta cumplir su salida. Desde B, todo el trabajo se implementa en el servicio nuevo. La etapa 8 retira Laravel. Ver <a href="#plataforma">Plataforma TypeScript</a>.</p>
+
+<h2 id="plataforma">Plataforma TypeScript: salir de PHP sin cambiar SteVe</h2>
+<div class="note">
+  <b>Decisión del 30 de noviembre de 2026:</b> el CMS deja Laravel/PHP y pasa a TypeScript. SteVe (servidor OCPP en Java) no cambia.
+  El cambio de lenguaje se une a este plan para no programar dos veces las etapas grandes. Si se hicieran en Laravel, ese código se descartaría al migrar.
+</div>
+<h3>Por qué SteVe no se toca</h3>
+<p>El CMS se relaciona con SteVe solo mediante mecanismos que no dependen del lenguaje, y Node los replica igual:</p>
+<div class="scroll"><table>
+  <tr><th>Integración actual</th><th>Dónde está hoy</th><th>En el servicio nuevo</th></tr>
+  <tr><td>Lectura de tablas de SteVe en <code>stevedb</code></td><td><code>app/Models/Steve/*</code>, conexión <code>steve</code></td><td>Misma base y mismas tablas, con un ORM tipado</td></tr>
+  <tr><td>Inicio y parada remota por la API de SteVe (autenticación básica)</td><td><code>SteveService.php:53</code> y <code>:94</code></td><td>Llamada HTTP al mismo endpoint</td></tr>
+  <tr><td>Eventos de SteVe por Redis (prefijo <code>steve</code>)</td><td><code>RedisSubscribeSteve</code>, <code>SteveDataSource</code></td><td>Suscriptor Redis en el worker</td></tr>
+  <tr><td>Bloqueo y habilitación de tarjetas en <code>ocpp_tag</code></td><td><code>RfidTagObserver</code>, <code>SyncSteveTags</code></td><td>Outbox con estado deseado y aplicado (H26), en el worker</td></tr>
+</table></div>
+
+<h3>Arquitectura de destino</h3>
+<ul>
+  <li><b>API</b> (Node + TypeScript, Fastify, decidido el 30/11): API móvil, callbacks de Libélula, operaciones de billetera y API interna del panel. Es <b>el único componente que escribe saldos y movimientos</b> desde la etapa 2.</li>
+  <li><b>Worker</b> (Node, proceso permanente): monitor y cierre de cargas, recuperación de cierres (H6), conciliador de Libélula, outbox a SteVe, obligaciones de factura y tareas diarias (por ejemplo, vencer recargas). Reemplaza a <code>steve-monitor-daemon</code> y a los comandos de sincronización.</li>
+  <li><b>Panel</b> (Next.js): reemplaza a Filament pantalla por pantalla. No escribe en la base directamente: llama a la API.</li>
+  <li><b>Base de datos:</b> la misma <code>stevedb</code> en MySQL 8, sin cambiar tablas ni columnas que lean Apolo o SteVe sin coordinarlo (ver <a href="#precisiones">Apolo</a>). Las migraciones de esquema pasan a ser del proyecto nuevo desde T. Laravel no crea más migraciones.</li>
+  <li><b>Enrutamiento:</b> nginx reparte las rutas. Cada ruta migrada va al servicio nuevo y las demás siguen en Laravel. Las URLs públicas no cambian; en particular, <code>/payment-return-app</code> sigue siendo la dirección registrada en Libélula.</li>
+</ul>
+
+<h3>Regla de un solo escritor</h3>
+<div class="note bad">
+  Desde que se activa <code>WalletLedger</code> (etapa 2), ningún código de Laravel escribe en <code>wallets</code>, <code>wallet_transactions</code> ni en los saldos de <code>rfid_tags</code>.
+  Cada camino que hoy escribe se apaga, se redirige o se migra en el mismo corte: <code>WalletController</code> (recargas), <code>PaymentReturnController</code> y <code>WebhookController</code> (Libélula),
+  <code>BillingService</code> y <code>MonitorActiveTransactions</code> (cobro de cargas), <code>BulkRfidManager</code> (venta de tarjetas), los recursos de billeteras y movimientos del panel,
+  <code>ExpireStaleRecharges</code>, <code>WalletTransactionObserver</code> y los scripts sueltos de la raíz del repositorio que modifican saldos (por ejemplo, <code>force_credit.php</code> y <code>fix_user_2_balance.php</code>).
+  Mientras dos sistemas escriban el mismo saldo con reglas distintas, el ledger no puede conciliar.
+</div>
+
+<h3>Qué se hace en PHP y qué espera al servicio nuevo</h3>
+<p>Criterio: en PHP solo lo que no puede esperar. Lo demás se contiene con una regla operativa hasta que el servicio nuevo lo implemente. La verificación en producción respalda esta división: H1 y H6 no muestran pérdidas actuales, y el recargo de H2 está apagado en todas las tarifas.</p>
+<div class="scroll"><table>
+  <tr><th>Trabajo</th><th>Dónde</th><th>Contención mientras tanto</th></tr>
+  <tr><td>Etapa 0 completa (H13, H3, R03–R12, R29, <code>/cards/lookup</code>, rotación de secretos)</td><td>PHP, ahora</td><td>No admite espera: son vulnerabilidades abiertas.</td></tr>
+  <tr><td>H30 (venta de tarjetas con factura incierta)</td><td>PHP: ya implementado en local, falta desplegar</td><td>No repetir ventas con el panel anterior.</td></tr>
+  <tr><td>8 recargas pagadas sin acreditar (643 Bs) y casos de la verificación en producción</td><td>Operación de datos aprobada caso por caso, sin depender del lenguaje</td><td>No hacer ajustes masivos.</td></tr>
+  <tr><td>H8 (vehículo en la sesión)</td><td>PHP: arreglo de una línea en <code>$fillable</code></td><td>No aplica.</td></tr>
+  <tr><td>H4, H10, H11 y H12 (versiones de tarifa, tarifa por ubicación y estaciones nuevas)</td><td>Servicio nuevo, con el cobro (etapa 2 o 3)</td><td><b>No editar horarios ni precios de tarifas, no agregar ubicaciones ni estaciones y no habilitar el recargo por tiempo (H2)</b> hasta entonces. Si el negocio necesita alguna de estas cosas antes, esa corrección se hace en PHP.</td></tr>
+  <tr><td>H1 y H6 (cierre financiero y recuperación de cierres)</td><td>Servicio nuevo: el worker toma el cobro en el corte de la etapa 2</td><td>Desde T, el worker vigila en modo solo lectura y alerta sobre sesiones terminadas sin cierre financiero o con un costo distinto del débito. Cada alerta se revisa a mano.</td></tr>
+  <tr><td>R13/R14 y H26 (sincronización de estaciones y tarjetas con SteVe)</td><td>Servicio nuevo, worker</td><td>No hay estaciones nuevas, por la regla anterior. Revisar a mano cualquier bloqueo de tarjeta.</td></tr>
+  <tr><td>H15–H17/H19 y H29 (Libélula: snapshot, inbox, idempotencia y conciliación)</td><td>Servicio nuevo, desde B/1</td><td>Sigue vigente la regla de no consultar el estado de los pagos: solo una verificación por callback.</td></tr>
+  <tr><td>R17–R22 (build e imagen reproducibles)</td><td>Se aplica a la imagen del servicio nuevo en T. En la de PHP, solo lo que exija el despliegue de 0.</td><td>No aplica.</td></tr>
+  <tr><td>Etapas B a 7</td><td>Servicio nuevo</td><td>No aplica.</td></tr>
+</table></div>
+
+<h3>Compatibilidad que no se puede romper</h3>
+<ul>
+  <li><b>Sesiones de la app:</b> validar los tokens de Sanctum existentes (<code>personal_access_tokens</code>, formato <code>id|token</code> con hash SHA-256) para que nadie tenga que volver a iniciar sesión. Verificar las contraseñas bcrypt con prefijo <code>$2y$</code>.</li>
+  <li><b>API móvil:</b> mismas rutas, códigos HTTP, nombres de campos, formatos de fecha y mensajes de error. Antes de migrar cada ruta, guardar respuestas reales de Laravel como pruebas de contrato y comparar las dos implementaciones con las mismas entradas.</li>
+  <li><b>Libélula:</b> mismas URLs de retorno y aviso, y mismos identificadores (<code>BULK-&lt;id&gt;</code> y los de las recargas).</li>
+  <li><b>Apolo:</b> las mismas tablas y columnas, con el mismo significado. Cualquier cambio sigue la coordinación descrita en <a href="#precisiones">Apolo</a>.</li>
+  <li><b>Panel:</b> los roles y permisos de <code>filament-shield</code> (tablas de Spatie) y el registro de actividad se trasladan al panel nuevo sin perder historial.</li>
+  <li><b>Tiempo real y notificaciones:</b> inventariar qué usan la app y el panel de Reverb y de Firebase (FCM) antes de reemplazarlos.</li>
+</ul>
 <h2 id="revision-adicional">Hallazgos adicionales · 15 de noviembre de 2026</h2>
 <div class="note warn">
   <b>Alcance de la evidencia:</b> revisión del código local y pruebas aisladas, sin cambios en producción.
@@ -212,6 +273,7 @@ sus criterios de datos, seguridad, conciliación y compatibilidad.</p>
 
 <div class="card stage"><div class="n">A</div><div>
   <h3>Correcciones inmediatas</h3>
+  <p><b>Desde el 30/11:</b> de esta etapa, en PHP solo se hacen H30, H8 y la regularización de datos. El resto pasa al servicio nuevo con las contenciones de la tabla <a href="#plataforma">Qué se hace en PHP</a>. Las tareas siguientes conservan sus criterios, cualquiera sea el lenguaje en que se implementen.</p>
   <ul>
     <li>H4, antes de editar horarios: guardar y usar precios y reglas al inicio, versionar las modificaciones y proteger las sesiones en curso. Las sesiones antiguas sin respaldo suficiente se reportan para revisión; no se les asigna automáticamente la tarifa corregida.</li>
     <li>H10: asignar la tarifa por ubicación, con excepción por estación, con las columnas mínimas compatibles que la etapa 1 completa con sus restricciones. Eliminar los respaldos a otra tarifa vigente y a <code>Tariff::first()</code>; la sesión guarda la versión y la moneda resueltas, sin <code>USD</code> por defecto. Sin tarifa aplicable, la app no inicia la carga.</li>
@@ -229,6 +291,19 @@ sus criterios de datos, seguridad, conciliación y compatibilidad.</p>
     <li>H2, antes de habilitar el recargo en cualquier tarifa: corregir el signo de la duración y configurar por tarifa los minutos gratuitos, el precio por minuto y el modo de cálculo del recargo (minutos completos, minuto iniciado o proporcional a los segundos). Validar los tres modos y conservar la configuración aplicada al inicio de cada sesión, según H4.</li>
   </ul>
   <p><b>Salida:</b> cierre concurrente y recuperación tras caída sin segundo débito, sin costo cerrado sobrescrito ni factura duplicada. La recuperación de cierres (H6) se habilita al cumplir esta salida, más una prueba de cambio de dueño de la tarjeta durante una carga que debe terminar en revisión y no en un cobro a otro pagador. La conciliación automática de Libélula permanece desactivada hasta cumplir también sus condiciones de datos y unicidad de B/1.</p>
+</div></div>
+
+<div class="card stage"><div class="n">T</div><div>
+  <h3>Plataforma TypeScript</h3>
+  <ul>
+    <li>Monorepo con API (Fastify), worker y panel (Next.js), TypeScript estricto y Kysely como constructor de consultas (bloqueos <code>SELECT … FOR UPDATE</code> y SQL explícito), con tipos generados desde <code>stevedb</code> por <code>kysely-codegen</code>. El esquema se obtiene por introspección de <code>stevedb</code>, sin cambiar tablas.</li>
+    <li>Pruebas contra MySQL 8 real en contenedor, con una copia anonimizada de <code>stevedb</code>. Las pruebas de concurrencia de los criterios de habilitación se escriben aquí.</li>
+    <li>Autenticación compatible: tokens de Sanctum y contraseñas bcrypt existentes, con un usuario de prueba de producción y otro de cada rol del panel.</li>
+    <li>Imagen y despliegue en srve2v junto a los contenedores actuales, en la red de SteVe, con logs con rotación, variables de entorno sin claves en el código y reinicio automático. nginx enruta una primera ruta de solo lectura (por ejemplo, el mapa de estaciones) para probar el camino completo.</li>
+    <li>Worker en modo solo lectura: suscripción a Redis de SteVe, lectura de transacciones y alertas de cierres pendientes o costos distintos del débito, sin escribir nada.</li>
+    <li>Pruebas de contrato de la API móvil: grabar las respuestas de Laravel para las rutas que se migrarán en las etapas 2 a 5.</li>
+  </ul>
+  <p><b>Salida:</b> el servicio nuevo atiende en producción al menos una ruta real, inicia sesión con un token existente sin pedir credenciales, el worker lleva al menos una semana sin falsas alarmas y la imagen se reconstruye desde cero. T no escribe saldos.</p>
 </div></div>
 
 <div class="card stage"><div class="n">B</div><div>
@@ -261,6 +336,7 @@ sus criterios de datos, seguridad, conciliación y compatibilidad.</p>
     <li>H5: cada descuento y ajuste crea un movimiento inmutable; no se reescribe un consumo anterior cuando hay nuevas operaciones. Las correcciones generan movimientos compensatorios enlazados y conservan el original en la conciliación.</li>
     <li>Conservar la procedencia del saldo al consumir, devolver o transferir. Mantener los acumulados por tipo fiscal y la trazabilidad por entrada. Las devoluciones restauran las asignaciones de los descuentos originales en orden inverso al descuento dentro de cada tipo fiscal (fecha e id descendentes), primero la parte con crédito fiscal. Respetan el importe todavía no devuelto por sesión, tipo fiscal y entrada, con idempotencia por operación.</li>
     <li>H1: integrar en <code>WalletLedger</code> el cierre protegido de A, confirmando ajuste final, movimientos y marca de cierre en la misma transacción. Conservar las claves de idempotencia por sesión y operación para que el cambio de servicio no vuelva a cobrar sesiones cerradas.</li>
+    <li><b>Corte de escritores:</b> en el mismo corte, el worker nuevo toma el cobro de cargas (H1 y H6 incluidos), la API nueva toma recargas y callbacks de Libélula, y el panel anterior deja de ajustar saldos (solo lectura, o llamadas a la API nueva). Se detienen <code>steve-monitor-daemon</code> y los comandos de Laravel que escriben saldos. La reversión vuelve a encender los procesos anteriores solo si no se registró ningún movimiento nuevo; si los hay, se corrige hacia adelante.</li>
     <li>Activar por corte controlado solo después de B/1: cada carga usa su <code>funding_wallet_id</code> inmutable y la única fuente efectiva de saldo. La regla “sin billetera no carga” se enciende únicamente al verificar todas las tarjetas habilitadas.</li>
     <li>H19/H25: aplicar disponibilidad fiscal, reservas y límite pospago en cada débito y transferencia. Un faltante de cierre queda como deuda/excepción trazable según la regla aprobada; nunca se oculta ni se cobra a otro pagador.</li>
     <li>Tarea de anonimización según retención aprobada y recuperación de cuenta mediante H28: identidad independiente y adopción/fusión atómica, sin usar NIT/CI como prueba suficiente.</li>
@@ -311,6 +387,18 @@ sus criterios de datos, seguridad, conciliación y compatibilidad.</p>
     <li>H12: Apolo reporta las cargas de ubicaciones sin sucursal asignada como excepción en lugar de contabilizarlas en <code>SCCEN</code>.</li>
     <li>Convertir <code>balance</code> en columna calculada solo tras inventariar y retirar todos sus escritores directos, incluidos jobs y scripts; ensayar el corte y la reversión sin restaurar una copia anterior que pierda operaciones posteriores.</li>
   </ul>
+</div></div>
+
+<div class="card stage"><div class="n">8</div><div>
+  <h3>Retiro de Laravel</h3>
+  <ul>
+    <li>Migrar las rutas restantes de la API móvil (perfil, vehículos, mapa, promociones, notificaciones), cada una con su prueba de contrato.</li>
+    <li>Migrar las pantallas restantes del panel: estaciones, ubicaciones, empresas, productos, promociones, usuarios, reportes SAP, discrepancias de billeteras, generador de QR y configuración, con sus permisos y el registro de actividad.</li>
+    <li>Reemplazar Reverb y los envíos por FCM según el inventario de T.</li>
+    <li>Retirar del repositorio los scripts sueltos de la raíz y los paquetes <code>.tar.gz</code> de despliegue. Guardar una copia fuera del repositorio antes de borrarlos.</li>
+    <li>Apagar <code>steve-cms-app</code> y sus procesos cuando nginx ya no les envíe ninguna ruta durante un período acordado; conservar la imagen para consulta.</li>
+  </ul>
+  <p><b>Salida:</b> cero tráfico hacia Laravel durante el período acordado, la app publicada funciona sin cambios y Apolo concilia igual que antes.</p>
 </div></div>
 
 <h2 id="precisiones">Precisiones técnicas sobre el diseño</h2>
@@ -400,20 +488,26 @@ sus criterios de datos, seguridad, conciliación y compatibilidad.</p>
   <tr><td>Precisiones admitidas por Libélula y regla determinista de residuos, impuestos y total de líneas.</td><td>Contabilidad / CMS / Libélula</td><td>3</td></tr>
   <tr><td>Definir documento compensatorio, permisos y tratamiento en Libélula y Apolo para devoluciones de consumos facturados.</td><td>Contabilidad / Libélula / Apolo</td><td>3, antes de habilitar devoluciones de 4</td></tr>
   <tr><td>Fecha y procedimiento del corte para convertir <code>balance</code> en columna calculada, con compatibilidad de procesos y reversión.</td><td>Equipo del CMS / Apolo</td><td>6 y 7</td></tr>
+  <tr><td><b>Decidido el 30/11:</b> API con Fastify + worker aparte + panel Next.js, con Kysely para el acceso a la base (base compartida y heredada; SQL de dinero explícito; migraciones en SQL escritas a mano y revisadas con Apolo).</td><td>Julio</td><td>T</td></tr>
+  <tr><td><b>Aceptado el 30/11:</b> mientras dure la migración no se editan tarifas, no se agregan ubicaciones ni estaciones y no se habilita el recargo por tiempo. Si alguna hace falta antes, esa corrección se hace en PHP.</td><td>Julio / Operaciones</td><td>Antes de T</td></tr>
+  <tr><td>Inventario de lo que usan la app y el panel de Reverb y FCM, y versión mínima de la app publicada.</td><td>Equipo del CMS / app móvil</td><td>T</td></tr>
 </table></div>
 <h2 id="aceptacion">Evidencia requerida para habilitar cada cambio</h2>
 <p>Registrar versión del código y esquema, conjunto de datos usado, resultados de pruebas, conciliación antes/después, excepciones, responsable y procedimiento de reversión. Los ensayos se ejecutan primero en copia aislada; la verificación en producción distingue datos leídos de cambios expresamente autorizados.</p>
 <div class="scroll"><table>
   <tr><th>Habilitación</th><th>Condición verificable</th></tr>
   <tr><td>0 / A</td><td>Accesos indebidos rechazados; cierre y reintentos sin segundo débito ni factura duplicada; recuperación de más de 20 cierres tras una caída, una sola vez cada uno y con el pagador registrado en la sesión, y cambio de dueño durante la carga enviado a revisión; sincronización sin reactivar estaciones. Build e imagen reproducibles con procesos requeridos.</td></tr>
+  <tr><td>T</td><td>Ruta real atendida por el servicio nuevo en producción; token y contraseña existentes aceptados; worker en solo lectura una semana sin falsas alarmas; imagen reconstruible; pruebas de contrato grabadas.</td></tr>
   <tr><td>B / 1 → 2</td><td>Backfill conciliado por moneda y tipo fiscal; pagador fijo para sesiones; claves económicas únicas; una fuente efectiva por tarjeta y ningún pendiente fiscal presentado como disponible. Simular concurrencia, caídas y reversión.</td></tr>
   <tr><td>3</td><td>Prorrateo y decimales aceptados por el proveedor; suma exacta de líneas, impuestos y total; una obligación por consumo fiscal y ninguna por saldo ya facturado. Ensayar compensación fiscal con Apolo antes de desbloquearla.</td></tr>
   <tr><td>4 / 5</td><td>Permisos directos y por perfil, pago manual concurrente y comprobantes; activación con secreto, redención única y cambio de dueño sin cambiar pagador de carga. SteVe caído y posterior recuperación sin duplicar saldo.</td></tr>
   <tr><td>6 / 7</td><td>Excepciones económicas aprobadas individualmente, reportes y Apolo conciliados, restauración ensayada y ningún escritor/lector dependiente de columnas retiradas. Corte de columna calculada sin perder operaciones posteriores.</td></tr>
+  <tr><td>8</td><td>Cero tráfico a Laravel durante el período acordado; pruebas de contrato de todas las rutas de la app en verde; permisos del panel equivalentes; Apolo conciliado.</td></tr>
 </table></div>
 <footer>
   Hallazgos H1–H9 añadidos el 15 de noviembre de 2026 a partir del código local y pruebas aisladas, y verificados ese mismo día en producción con consultas de solo lectura. H10–H12 añadidos el mismo día a partir del código desplegado y de Apolo, sin medición en producción.
   R01–R31 y condiciones H13–H29 incorporados el 15 de noviembre; H30 añadido el 26 de noviembre a partir de un caso reportado y del código local, y verificado ese día con consultas de solo lectura dentro del contenedor del CMS y en su log; secuencia, backfill operativo y criterios de habilitación completados en esta revisión. Las cifras son evidencia histórica, no una nueva consulta de estado actual.
+  Plataforma TypeScript, etapas T y 8 y regla de un solo escritor añadidas el 30 de noviembre de 2026, tras decidir dejar PHP sin cambiar SteVe.
   Este documento es un plan y no acredita implementación ni despliegue.
 </footer>
 </main>
