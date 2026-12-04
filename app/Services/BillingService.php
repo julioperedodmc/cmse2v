@@ -143,7 +143,10 @@ class BillingService
         }
 
         if ($shouldApplyFee) {
-            $sessionFee = (float) ($session->session_fee > 0 ? $session->session_fee : ($tariff->price_session ?? 0));
+            // processInitialFee() marks the session with a debited amount once the fee is decided.
+            // A fee of 0 after that is an exemption (grace period, manual tag), not a missing fee.
+            $feeDecided = (float) $session->session_fee > 0 || (float) $session->debited_amount > 0;
+            $sessionFee = (float) ($feeDecided ? $session->session_fee : ($tariff->price_session ?? 0));
         } else {
             $sessionFee = 0;
         }
