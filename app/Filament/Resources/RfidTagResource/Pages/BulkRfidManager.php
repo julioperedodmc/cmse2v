@@ -167,6 +167,26 @@ class BulkRfidManager extends Page
                                     ->default(fn() => \App\Models\SystemSetting::get()->invoice_on_bulk_creation)
                                     ->live(),
 
+                                Select::make('individual_billing_doc_type')
+                                    ->label('Tipo de Documento')
+                                    ->options(['NIT' => 'NIT', 'CI' => 'CI'])
+                                    ->default('NIT')
+                                    ->required(fn(callable $get) => $get('assignment_type') === 'individual' && $get('emit_invoice'))
+                                    ->visible(fn(callable $get) => $get('assignment_type') === 'individual' && $get('emit_invoice')),
+
+                                TextInput::make('individual_billing_document')
+                                    ->label('NIT / CI')
+                                    ->maxLength(255)
+                                    ->required(fn(callable $get) => $get('assignment_type') === 'individual' && $get('emit_invoice'))
+                                    ->visible(fn(callable $get) => $get('assignment_type') === 'individual' && $get('emit_invoice')),
+
+                                TextInput::make('individual_billing_razon_social')
+                                    ->label('Razón Social')
+                                    ->maxLength(255)
+                                    ->required(fn(callable $get) => $get('assignment_type') === 'individual' && $get('emit_invoice'))
+                                    ->visible(fn(callable $get) => $get('assignment_type') === 'individual' && $get('emit_invoice'))
+                                    ->helperText('Estos datos se usarán en la factura de cada tarjeta del lote.'),
+
                                 TextInput::make('vehicle_plate')
                                     ->label('Placa de Vehículo')
                                     ->default('1111ABC')
@@ -335,6 +355,13 @@ class BulkRfidManager extends Page
                     );
                     if ($companyId && !$user->company_id) {
                         $user->update(['company_id' => $companyId]);
+                    }
+                    if ($emitInvoice) {
+                        $user->update([
+                            'billing_document' => $inputData['individual_billing_document'],
+                            'billing_doc_type' => $inputData['individual_billing_doc_type'],
+                            'billing_razon_social' => $inputData['individual_billing_razon_social'],
+                        ]);
                     }
                     if (!$user->hasRole('client')) {
                         $user->assignRole('client');
@@ -542,6 +569,9 @@ class BulkRfidManager extends Page
             'is_paid' => $isManual,
             'is_credit' => $isCredit,
             'vehicle_plate' => $vehiclePlate,
+            'documento' => $tx->user->billing_document,
+            'razon_social' => $tx->user->billing_razon_social,
+            'codigo_tipo_documento' => $tx->user->billing_doc_type ?: 'CI',
         ];
 
         $attributes = ['metadata' => $metadata];

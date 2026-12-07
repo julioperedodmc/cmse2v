@@ -4,10 +4,92 @@ namespace App\Http\Controllers\Api\V1\Mobile;
 
 use App\Http\Controllers\Controller;
 use App\Models\Vehicle;
+use App\Services\VehicleBrandNormalizer;
 use Illuminate\Http\Request;
 
 class VehicleController extends Controller
 {
+    /**
+     * Lookup vehicle and associated owner(s) by plate (for scanner app).
+     */
+    public function lookup(Request $request)
+    {
+        $rawPlate = $request->query('placa', $request->query('plate'));
+
+        if (empty($rawPlate) || trim((string) $rawPlate) === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'La placa del vehículo es requerida.',
+            ], 400);
+        }
+
+        $cleanPlate = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $rawPlate));
+
+        if ($cleanPlate === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'No se encontraron datos para la placa ingresada',
+            ], 404);
+        }
+
+        $vehicles = Vehicle::with([
+            'user.rfidTags' => function ($query) {
+                $query->where('is_virtual', false);
+            },
+        ])
+            ->where(function ($query) use ($cleanPlate) {
+                $query->where('plate', $cleanPlate)
+                    ->orWhereRaw("REPLACE(REPLACE(UPPER(plate), '-', ''), ' ', '') = ?", [$cleanPlate]);
+            })
+            ->get();
+
+        if ($vehicles->isEmpty()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No se encontraron datos para la placa ingresada',
+            ], 404);
+        }
+
+        $primaryVehicle = $vehicles->first();
+
+        $owners = $vehicles
+            ->pluck('user')
+            ->filter()
+            ->unique('id')
+            ->values()
+            ->map(function ($user) {
+                $cards = $user->rfidTags->map(function ($tag) {
+                    return [
+                        'tag_code' => $tag->tag_code,
+                        'nombre_tarjeta' => $tag->name,
+                        'activo' => (bool) $tag->is_active,
+                        'saldo' => (float) $tag->balance,
+                        'moneda' => $tag->currency ?? 'BOB',
+                    ];
+                })->values();
+
+                return [
+                    'id' => $user->id,
+                    'nombre' => $user->name,
+                    'email' => $user->email,
+                    'telefono' => $user->phone,
+                    'documento' => $user->billing_document,
+                    'rol' => 'Propietario',
+                    'tarjetas' => $cards,
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'vehiculo' => [
+                'placa' => $primaryVehicle->plate,
+                'marca' => VehicleBrandNormalizer::normalize($primaryVehicle->brand),
+                'modelo' => $primaryVehicle->model,
+                'color' => $primaryVehicle->color ?? null,
+            ],
+            'duenos' => $owners,
+        ]);
+    }
     /**
      * List user's vehicles.
      */

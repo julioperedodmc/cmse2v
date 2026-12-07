@@ -877,6 +877,9 @@ class LibelulaPaymentService
             'line_items' => $request['line_items'] ?? [],
             'is_credit' => (bool) ($request['is_credit'] ?? false),
             'vehicle_plate' => $request['vehicle_plate'] ?? null,
+            'documento' => $request['documento'] ?? null,
+            'razon_social' => $request['razon_social'] ?? null,
+            'codigo_tipo_documento' => $request['codigo_tipo_documento'] ?? 'CI',
             'preserve_on_failure' => true,
         ], (bool) ($request['is_paid'] ?? false), (float) ($request['discount'] ?? 0));
 

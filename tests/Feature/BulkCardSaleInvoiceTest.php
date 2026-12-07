@@ -69,6 +69,9 @@ class BulkCardSaleInvoiceTest extends TestCase
                 'new_user_name' => 'Concesionaria Demo',
                 'new_user_email' => 'flota-demo@example.com',
                 'emit_invoice' => true,
+                'individual_billing_document' => '123456789',
+                'individual_billing_doc_type' => 'NIT',
+                'individual_billing_razon_social' => 'Cliente Tarjetas',
                 'payment_method' => $paymentMethod,
                 'global_discount' => 0,
             ])
@@ -149,14 +152,22 @@ class BulkCardSaleInvoiceTest extends TestCase
             Http::response(['error' => 0, 'facturas_electronicas' => [['url' => 'https://pagos.libelula.bo/factura/abc']]]),
             Http::response(['error' => 1, 'mensaje' => 'Servicio de impuestos no disponible']),
         ];
-        Http::fake(function () use (&$responses) {
+        Http::fake(['*/deuda/registrar' => function () use (&$responses) {
             return array_shift($responses);
-        });
+        }]);
 
         $this->submitSale(['DDDD0001', 'DDDD0002'], 'individual');
 
         $this->assertSame(2, RfidTag::count());
         [$first, $second] = $this->saleTransactions()->all();
+        foreach ([$first, $second] as $tx) {
+            $this->assertSame('123456789', $tx->user->billing_document);
+            $this->assertSame('Cliente Tarjetas', $tx->user->billing_razon_social);
+            $this->assertSame('123456789', $tx->metadata['invoice_request']['documento']);
+            $this->assertSame('Cliente Tarjetas', $tx->metadata['invoice_request']['razon_social']);
+            $this->assertSame('NIT', $tx->metadata['invoice_request']['codigo_tipo_documento']);
+        }
+        Http::assertSentCount(2);
         $this->assertSame(LibelulaPaymentService::INVOICE_ISSUED, $first->metadata['invoice_state']);
         $this->assertSame('https://pagos.libelula.bo/factura/abc', $first->invoice_url);
         $this->assertSame(LibelulaPaymentService::INVOICE_UNCERTAIN, $second->metadata['invoice_state']);

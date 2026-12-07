@@ -42,6 +42,8 @@ Route::prefix('v1/mobile')->group(function () {
     Route::get('/config', [App\Http\Controllers\Api\V1\Mobile\SystemController::class, 'config']);
     Route::post('/config/seen', [App\Http\Controllers\Api\V1\Mobile\SystemController::class, 'trackSeen']);
     Route::get('/cards/lookup', [App\Http\Controllers\Api\V1\Mobile\RfidTagController::class, 'lookup']);
+    Route::get('/vehicles/lookup', [App\Http\Controllers\Api\V1\Mobile\VehicleController::class, 'lookup']);
+    Route::get('/plates/lookup', [App\Http\Controllers\Api\V1\Mobile\VehicleController::class, 'lookup']);
 
     // Executive & Operational Reports API Suite
     Route::prefix('reports')->group(function () {
